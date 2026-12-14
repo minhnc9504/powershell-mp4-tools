@@ -229,16 +229,70 @@
       white-space: nowrap;
     }
 
+    .note-info {
+      font-size: 12px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
     .card-desc {
       font-size: 13.5px;
       color: var(--muted);
       margin-bottom: 12px;
     }
 
+    /* Inline delete list input (Mục 8) */
+    .del-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .del-bar label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .del-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--code);
+      color: #fff;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .del-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .del-input::placeholder {
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    .del-count {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     /* Code block */
     .cmd-box {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
       background: var(--code);
@@ -344,7 +398,7 @@
         <p class="card-desc">Đổi tên dạng <code class="inline">1 - 820.mp4</code> thành <code class="inline">820.mp4</code>.</p>
         <div class="cmd-box">
           <div class="cmd-scroll"><pre id="cmd1">Get-ChildItem *.mp4 | Where-Object { $_.Name -match '^\d+\s*-\s*(.+\.mp4)$' } | Rename-Item -NewName { $matches[1] }</pre></div>
-          <button type="button" class="btn-copy" onclick="copyCmd('cmd1', this)">Copy</button>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
         </div>
       </article>
 
@@ -356,7 +410,7 @@
         <p class="card-desc">Xóa bản sao như <code class="inline">1202 (1).mp4</code>, giữ lại <code class="inline">1202.mp4</code>.</p>
         <div class="cmd-box">
           <div class="cmd-scroll"><pre id="cmd2">Get-ChildItem -Filter "* (*).mp4" | Remove-Item -Force</pre></div>
-          <button type="button" class="btn-copy" onclick="copyCmd('cmd2', this)">Copy</button>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
         </div>
       </article>
     </div>
@@ -370,7 +424,7 @@
         <p class="card-desc">Tạo file <code class="inline">thieu.txt</code> ngay trong thư mục hiện tại.</p>
         <div class="cmd-box">
           <div class="cmd-scroll"><pre id="cmd3a"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCmd('cmd3a', this)">Copy</button>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
         </div>
       </article>
 
@@ -381,7 +435,7 @@
         <p class="card-desc">In trực tiếp các số đang thiếu ra cửa sổ PowerShell.</p>
         <div class="cmd-box">
           <div class="cmd-scroll"><pre id="cmd3b"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCmd('cmd3b', this)">Copy</button>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
         </div>
       </article>
 
@@ -392,7 +446,7 @@
         <p class="card-desc">Đếm số file chuẩn đã tồn tại trong dải số đã chọn.</p>
         <div class="cmd-box">
           <div class="cmd-scroll"><pre id="cmd5a"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCmd('cmd5a', this)">Copy</button>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
         </div>
       </article>
 
@@ -403,7 +457,7 @@
         <p class="card-desc">Đếm tổng số file còn thiếu trong dải số đã chọn.</p>
         <div class="cmd-box">
           <div class="cmd-scroll"><pre id="cmd5b"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCmd('cmd5b', this)">Copy</button>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
         </div>
       </article>
     </div>
@@ -418,7 +472,7 @@
         <p class="card-desc">Lọc file nằm ngoài dải chuẩn, file chưa đổi tên hoặc file khác.</p>
         <div class="cmd-box">
           <div class="cmd-scroll"><pre id="cmd4"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCmd('cmd4', this)">Copy</button>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
         </div>
       </article>
 
@@ -430,7 +484,55 @@
         <p class="card-desc">Tìm các file <code class="inline">.mp4</code> dung lượng nhỏ bất thường để làm lại.</p>
         <div class="cmd-box">
           <div class="cmd-scroll"><pre id="cmd6">Get-ChildItem -Filter "*.mp4" | Where-Object { $_.Length -lt 100KB } | Select-Object Name, Length</pre></div>
-          <button type="button" class="btn-copy" onclick="copyCmd('cmd6', this)">Copy</button>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="group-title">Tiện ích bổ sung</div>
+    <div class="stack">
+      <!-- Mục 7: Giữ màn hình sáng tạm thời -->
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">7. Giữ màn hình luôn sáng tạm thời</h2>
+          <span class="note-info">Tự hủy khi đóng cửa sổ</span>
+        </div>
+        <p class="card-desc">Chống tắt màn hình và chế độ ngủ khi treo máy (tự hủy khi đóng cửa sổ PowerShell).</p>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre><code>$code = @'
+[DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+public static extern uint SetThreadExecutionState(uint esFlags);
+'@
+$ste = Add-Type -MemberDefinition $code -Name System -Namespace Win32 -PassThru
+$null = $ste::SetThreadExecutionState([uint32]"0x80000003")
+Write-Host "Dang giu man hinh luon sang... Nhan Ctrl+C hoac dong cua so de tat." -ForegroundColor Green
+while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+        </div>
+      </article>
+
+      <!-- Mục 8: Nhập danh sách số thứ tự để gen câu lệnh xóa file -->
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">8. Xóa hàng loạt file theo danh sách số nhập vào</h2>
+          <span class="note-danger">Xóa vĩnh viễn</span>
+        </div>
+        <p class="card-desc">Nhập các số thứ tự file cần xóa cách nhau bằng dấu <code class="inline">,</code> để tự động tạo câu lệnh xóa tương ứng.</p>
+        <div class="del-bar">
+          <label for="deleteList">Danh sách số</label>
+          <input
+            type="text"
+            id="deleteList"
+            class="del-input"
+            value="101, 105, 200"
+            placeholder="Ví dụ: 101, 105, 200"
+            oninput="updateDeleteCommand()"
+          />
+          <span class="del-count" id="deleteCount">3 file</span>
+        </div>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre id="cmd8"></pre></div>
+          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
         </div>
       </article>
     </div>
@@ -440,6 +542,9 @@
     const startEl = document.getElementById('startNum');
     const endEl = document.getElementById('endNum');
     const summaryEl = document.getElementById('rangeSummary');
+    const deleteListEl = document.getElementById('deleteList');
+    const deleteCountEl = document.getElementById('deleteCount');
+    const cmd8El = document.getElementById('cmd8');
 
     const savedStart = localStorage.getItem('ps_mp4_start');
     const savedEnd = localStorage.getItem('ps_mp4_end');
@@ -478,14 +583,46 @@
         `(${start}..${end} | Where-Object { !(Test-Path "$_.mp4") }).Count`;
     }
 
+    function updateDeleteCommand() {
+      const raw = deleteListEl.value || '';
+      const items = [...new Set(
+        raw
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+      )];
+
+      deleteCountEl.textContent = `${items.length} file`;
+
+      if (items.length === 0) {
+        cmd8El.textContent = `# Nhap cac so cach nhau boi dau phay (vi du: 101, 105, 200)`;
+        return;
+      }
+
+      const psArray = items.map(n => `"${n.replace(/"/g, '')}"`).join(', ');
+      cmd8El.textContent =
+`@(${psArray}) | ForEach-Object {
+    if (Test-Path "$_.mp4") {
+        Remove-Item "$_.mp4" -Force
+        Write-Host "Da xoa: $_.mp4" -ForegroundColor Green
+    } else {
+        Write-Host "Khong tim thay: $_.mp4" -ForegroundColor Yellow
+    }
+}`;
+    }
+
     function resetRange() {
       startEl.value = 1;
       endEl.value = 1400;
       updateCommands();
     }
 
-    function copyCmd(id, btn) {
-      const text = document.getElementById(id).textContent;
+    function copyCommand(btn) {
+      const box = btn.closest('.cmd-box');
+      const codeEl = box.querySelector('code, pre');
+      const text = codeEl ? codeEl.textContent : '';
+      if (!text) return;
+
       navigator.clipboard.writeText(text).then(() => {
         const oldText = btn.textContent;
         btn.textContent = 'Đã copy';
@@ -498,6 +635,7 @@
     }
 
     updateCommands();
+    updateDeleteCommand();
   </script>
 </body>
 </html>
