@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bộ Lệnh PowerShell Quản Lý Video MP4</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --card: #152038;
+      --card-hover: #192642;
+      --code: #070c18;
+      --line: #243352;
+      --line-soft: #1b2842;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #22c55e;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 16px 56px;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    .header p {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Guide */
+    .guide {
+      background: var(--panel);
+      border: 1px solid var(--line-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .guide-title {
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .guide ol {
+      padding-left: 20px;
+    }
+
+    .guide li + li {
+      margin-top: 4px;
+    }
+
+    code.inline {
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 12.5px;
+      background: var(--code);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--line-soft);
+    }
+
+    /* Controls */
+    .toolbar {
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      background: rgba(17, 26, 46, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .range-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .range-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 104px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--code);
+      color: #fff;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .summary-pill {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      color: #fff;
+      border-color: var(--muted);
+    }
+
+    /* Section */
+    .group-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 22px 0 10px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      padding: 16px 18px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .card:hover {
+      background: var(--card-hover);
+      border-color: var(--line);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .note-danger {
+      font-size: 12px;
+      color: var(--danger);
+      white-space: nowrap;
+    }
+
+    .note-warn {
+      font-size: 12px;
+      color: var(--warn);
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* Code block */
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--code);
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .cmd-scroll {
+      overflow-x: auto;
+      flex: 1;
+      padding-bottom: 2px;
+    }
+
+    .cmd-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .cmd-scroll::-webkit-scrollbar-thumb {
+      background: #283859;
+      border-radius: 4px;
+    }
+
+    pre {
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 13px;
+      color: #e2e8f0;
+      white-space: pre;
+      margin: 0;
+    }
+
+    .btn-copy {
+      flex-shrink: 0;
+      background: var(--accent);
+      color: #061021;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-copy:hover {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+
+    .btn-copy.copied {
+      background: var(--ok);
+      color: #fff;
+    }
+
+    @media (max-width: 640px) {
+      .toolbar {
+        position: static;
+      }
+      .card-head {
+        flex-direction: column;
+        gap: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <h1>Bộ Lệnh PowerShell Quản Lý &amp; Kiểm Tra Video (.mp4)</h1>
+      <p>Đổi tên hàng loạt, dọn file trùng lặp, lọc file thiếu/thừa và rà soát video lỗi.</p>
+    </header>
+
+    <section class="guide">
+      <div class="guide-title">Mở PowerShell nhanh tại thư mục chứa video</div>
+      <ol>
+        <li>Mở thư mục video trên Windows (ví dụ <code class="inline">E:\AI</code>).</li>
+        <li>Nhấp vào <strong>thanh địa chỉ</strong> phía trên, gõ <code class="inline">powershell</code> rồi nhấn <strong>Enter</strong>.</li>
+        <li>Bấm <strong>Copy</strong> lệnh bên dưới, sang PowerShell bấm <strong>chuột phải</strong> để dán và nhấn <strong>Enter</strong>.</li>
+      </ol>
+    </section>
+
+    <section class="toolbar">
+      <div class="range-inputs">
+        <div class="range-field">
+          <label for="startNum">Từ số</label>
+          <input type="number" id="startNum" value="1" min="1" oninput="updateCommands()" />
+        </div>
+        <div class="range-field">
+          <label for="endNum">Đến số</label>
+          <input type="number" id="endNum" value="1400" min="1" oninput="updateCommands()" />
+        </div>
+        <span class="summary-pill" id="rangeSummary">1.400 file (1 – 1400)</span>
+      </div>
+      <button type="button" class="btn-reset" onclick="resetRange()">Mặc định 1–1400</button>
+    </section>
+
+    <div class="group-title">Đổi tên &amp; dọn dẹp</div>
+    <div class="stack">
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">1. Cắt bỏ số thứ tự tải về ở đầu tên file</h2>
+        </div>
+        <p class="card-desc">Đổi tên dạng <code class="inline">1 - 820.mp4</code> thành <code class="inline">820.mp4</code>.</p>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre id="cmd1">Get-ChildItem *.mp4 | Where-Object { $_.Name -match '^\d+\s*-\s*(.+\.mp4)$' } | Rename-Item -NewName { $matches[1] }</pre></div>
+          <button type="button" class="btn-copy" onclick="copyCmd('cmd1', this)">Copy</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. Xóa toàn bộ file trùng lặp có đuôi (1), (2), (3)...</h2>
+          <span class="note-danger">Xóa vĩnh viễn</span>
+        </div>
+        <p class="card-desc">Xóa bản sao như <code class="inline">1202 (1).mp4</code>, giữ lại <code class="inline">1202.mp4</code>.</p>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre id="cmd2">Get-ChildItem -Filter "* (*).mp4" | Remove-Item -Force</pre></div>
+          <button type="button" class="btn-copy" onclick="copyCmd('cmd2', this)">Copy</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="group-title">Kiểm tra file thiếu &amp; đếm số lượng</div>
+    <div class="stack">
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">3A. Xuất danh sách số bị thiếu ra file thieu.txt</h2>
+        </div>
+        <p class="card-desc">Tạo file <code class="inline">thieu.txt</code> ngay trong thư mục hiện tại.</p>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre id="cmd3a"></pre></div>
+          <button type="button" class="btn-copy" onclick="copyCmd('cmd3a', this)">Copy</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">3B. Xem nhanh danh sách số bị thiếu trên màn hình</h2>
+        </div>
+        <p class="card-desc">In trực tiếp các số đang thiếu ra cửa sổ PowerShell.</p>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre id="cmd3b"></pre></div>
+          <button type="button" class="btn-copy" onclick="copyCmd('cmd3b', this)">Copy</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">5A. Đếm số lượng file ĐÃ CÓ trong khoảng</h2>
+        </div>
+        <p class="card-desc">Đếm số file chuẩn đã tồn tại trong dải số đã chọn.</p>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre id="cmd5a"></pre></div>
+          <button type="button" class="btn-copy" onclick="copyCmd('cmd5a', this)">Copy</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">5B. Đếm số lượng file ĐANG THIẾU trong khoảng</h2>
+        </div>
+        <p class="card-desc">Đếm tổng số file còn thiếu trong dải số đã chọn.</p>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre id="cmd5b"></pre></div>
+          <button type="button" class="btn-copy" onclick="copyCmd('cmd5b', this)">Copy</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="group-title">File thừa &amp; file lỗi</div>
+    <div class="stack">
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">4. Kiểm tra các file bị thừa hoặc sai định dạng</h2>
+          <span class="note-warn">Chỉ liệt kê</span>
+        </div>
+        <p class="card-desc">Lọc file nằm ngoài dải chuẩn, file chưa đổi tên hoặc file khác.</p>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre id="cmd4"></pre></div>
+          <button type="button" class="btn-copy" onclick="copyCmd('cmd4', this)">Copy</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">6. Kiểm tra video bị lỗi (dưới 100 KB / 0 KB)</h2>
+          <span class="note-warn">Chỉ liệt kê</span>
+        </div>
+        <p class="card-desc">Tìm các file <code class="inline">.mp4</code> dung lượng nhỏ bất thường để làm lại.</p>
+        <div class="cmd-box">
+          <div class="cmd-scroll"><pre id="cmd6">Get-ChildItem -Filter "*.mp4" | Where-Object { $_.Length -lt 100KB } | Select-Object Name, Length</pre></div>
+          <button type="button" class="btn-copy" onclick="copyCmd('cmd6', this)">Copy</button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    const startEl = document.getElementById('startNum');
+    const endEl = document.getElementById('endNum');
+    const summaryEl = document.getElementById('rangeSummary');
+
+    const savedStart = localStorage.getItem('ps_mp4_start');
+    const savedEnd = localStorage.getItem('ps_mp4_end');
+    if (savedStart) startEl.value = savedStart;
+    if (savedEnd) endEl.value = savedEnd;
+
+    function updateCommands() {
+      const start = parseInt(startEl.value, 10) || 1;
+      const end = parseInt(endEl.value, 10) || 1400;
+
+      localStorage.setItem('ps_mp4_start', start);
+      localStorage.setItem('ps_mp4_end', end);
+
+      if (end >= start) {
+        const total = end - start + 1;
+        summaryEl.textContent = `${total.toLocaleString('vi-VN')} file (${start} – ${end})`;
+        summaryEl.style.color = 'var(--accent)';
+      } else {
+        summaryEl.textContent = 'Kiểm tra lại khoảng số';
+        summaryEl.style.color = 'var(--danger)';
+      }
+
+      document.getElementById('cmd3a').textContent =
+        `${start}..${end} | Where-Object { !(Test-Path "$_.mp4") } | Out-File thieu.txt`;
+
+      document.getElementById('cmd3b').textContent =
+        `${start}..${end} | Where-Object { !(Test-Path "$_.mp4") }`;
+
+      document.getElementById('cmd4').textContent =
+        `$chuan = ${start}..${end} | ForEach-Object { "$_.mp4" }\nGet-ChildItem -File | Where-Object { $chuan -notcontains $_.Name } | Select-Object Name`;
+
+      document.getElementById('cmd5a').textContent =
+        `(${start}..${end} | Where-Object { Test-Path "$_.mp4" }).Count`;
+
+      document.getElementById('cmd5b').textContent =
+        `(${start}..${end} | Where-Object { !(Test-Path "$_.mp4") }).Count`;
+    }
+
+    function resetRange() {
+      startEl.value = 1;
+      endEl.value = 1400;
+      updateCommands();
+    }
+
+    function copyCmd(id, btn) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const oldText = btn.textContent;
+        btn.textContent = 'Đã copy';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = oldText;
+          btn.classList.remove('copied');
+        }, 1400);
+      });
+    }
+
+    updateCommands();
+  </script>
+</body>
+</html>
