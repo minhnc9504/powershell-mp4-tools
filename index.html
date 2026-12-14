@@ -1,25 +1,77 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bộ Lệnh PowerShell Quản Lý Video MP4</title>
+  <title>MP4 PowerShell Studio</title>
   <style>
-    :root {
-      --bg: #0b1120;
-      --panel: #111a2e;
-      --card: #152038;
-      --card-hover: #192642;
-      --code: #070c18;
-      --line: #243352;
-      --line-soft: #1b2842;
-      --text: #f1f5f9;
+    :root,
+    html[data-theme="dark"] {
+      --bg: #070b14;
+      --bg-glow:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.18), transparent),
+        radial-gradient(ellipse 50% 40% at 90% 15%, rgba(129, 140, 248, 0.13), transparent),
+        radial-gradient(ellipse 45% 35% at 10% 80%, rgba(52, 211, 153, 0.08), transparent);
+      --header-bg: linear-gradient(135deg, rgba(19, 29, 52, 0.9), rgba(15, 23, 42, 0.72));
+      --surface: rgba(15, 23, 42, 0.8);
+      --toolbar-bg: rgba(12, 19, 36, 0.9);
+      --card: rgba(19, 29, 52, 0.86);
+      --card-hover: rgba(25, 39, 69, 0.96);
+      --code: #04070e;
+      --code-text: #e2e8f0;
+      --inline-code-bg: #04070e;
+      --inline-code-text: #7dd3fc;
+      --title-grad: linear-gradient(90deg, #ffffff 10%, #38bdf8 60%, #818cf8 100%);
+      --border: rgba(148, 163, 184, 0.15);
+      --border-hi: rgba(56, 189, 248, 0.42);
+      --text: #f8fafc;
+      --text-strong: #ffffff;
+      --text-body: #cbd5e1;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --ok: #22c55e;
-      --warn: #fbbf24;
-      --danger: #f87171;
+      --placeholder: #64748b;
+      --scrollbar: #243656;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --copy-fg: #041020;
+      --toast-bg: #0f291e;
+      --shadow-card: 0 12px 26px -14px rgba(56, 189, 248, 0.22);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-glow:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(2, 132, 199, 0.11), transparent),
+        radial-gradient(ellipse 55% 40% at 90% 10%, rgba(79, 70, 229, 0.08), transparent),
+        radial-gradient(ellipse 45% 35% at 10% 85%, rgba(16, 185, 129, 0.07), transparent);
+      --header-bg: linear-gradient(135deg, #ffffff, #f8fafc);
+      --surface: rgba(255, 255, 255, 0.88);
+      --toolbar-bg: rgba(255, 255, 255, 0.92);
+      --card: #ffffff;
+      --card-hover: #f8fbff;
+      --code: #0f172a;
+      --code-text: #f1f5f9;
+      --inline-code-bg: #e0f2fe;
+      --inline-code-text: #0369a1;
+      --title-grad: linear-gradient(90deg, #0f172a 15%, #0284c7 65%, #4f46e5 100%);
+      --border: #e2e8f0;
+      --border-hi: #0284c7;
+      --text: #0f172a;
+      --text-strong: #0f172a;
+      --text-body: #334155;
+      --muted: #64748b;
+      --placeholder: #94a3b8;
+      --scrollbar: #334155;
+      --cyan: #0284c7;
+      --indigo: #4f46e5;
+      --emerald: #059669;
+      --amber: #b45309;
+      --rose: #e11d48;
+      --copy-fg: #ffffff;
+      --toast-bg: #ecfdf5;
+      --shadow-card: 0 10px 24px -12px rgba(15, 23, 42, 0.14);
     }
 
     * {
@@ -30,53 +82,105 @@
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.55;
-      padding: 28px 16px 56px;
+      padding: 32px 18px 72px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .wrap {
-      max-width: 960px;
+      max-width: 1000px;
       margin: 0 auto;
     }
 
     /* Header */
     .header {
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: var(--header-bg);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 34px -22px rgba(15, 23, 42, 0.45);
     }
 
     .header h1 {
-      font-size: 24px;
-      font-weight: 700;
-      color: #fff;
-      letter-spacing: -0.01em;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .header p {
-      margin-top: 6px;
+      margin-top: 5px;
       font-size: 14px;
       color: var(--muted);
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ext-chip {
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(2, 132, 199, 0.1);
+      border: 1px solid rgba(2, 132, 199, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card);
+      color: var(--text-strong);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--border-hi);
+      transform: translateY(-1px);
+    }
+
     /* Guide */
     .guide {
-      background: var(--panel);
-      border: 1px solid var(--line-soft);
-      border-left: 3px solid var(--accent);
-      border-radius: 10px;
-      padding: 14px 18px;
-      margin-bottom: 18px;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 14px;
+      padding: 15px 20px;
+      margin-bottom: 20px;
       font-size: 13.5px;
-      color: #cbd5e1;
+      color: var(--text-body);
     }
 
     .guide-title {
-      font-weight: 600;
-      color: var(--accent);
+      font-weight: 700;
+      color: var(--text-strong);
       margin-bottom: 6px;
+      font-size: 14px;
     }
 
     .guide ol {
@@ -90,30 +194,35 @@
     code.inline {
       font-family: 'Cascadia Code', 'Consolas', monospace;
       font-size: 12.5px;
-      background: var(--code);
-      color: #7dd3fc;
-      padding: 2px 6px;
-      border-radius: 5px;
-      border: 1px solid var(--line-soft);
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
     }
 
-    /* Controls */
+    /* Sticky Toolbar */
     .toolbar {
       position: sticky;
       top: 12px;
-      z-index: 10;
-      background: rgba(17, 26, 46, 0.92);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      z-index: 20;
+      background: var(--toolbar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 14px 18px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.35);
+    }
+
+    .toolbar:focus-within {
+      border-color: var(--border-hi);
     }
 
     .range-inputs {
@@ -127,121 +236,188 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 14px;
-      color: #cbd5e1;
+      font-size: 13.5px;
+      color: var(--text-strong);
       font-weight: 600;
     }
 
     input[type="number"] {
-      width: 104px;
+      width: 102px;
       padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
+      border-radius: 9px;
+      border: 1px solid var(--border);
       background: var(--code);
-      color: #fff;
+      color: #ffffff;
       font-family: 'Cascadia Code', 'Consolas', monospace;
       font-size: 14px;
       font-weight: 700;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
     input[type="number"]:focus {
       outline: none;
-      border-color: var(--accent);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
     }
 
     .summary-pill {
       font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.1);
-      padding: 5px 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.13), rgba(79, 70, 229, 0.13));
+      border: 1px solid rgba(2, 132, 199, 0.25);
+      padding: 5px 12px;
       border-radius: 999px;
     }
 
     .btn-reset {
       background: transparent;
       color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
       padding: 7px 12px;
       font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s;
     }
 
     .btn-reset:hover {
-      color: #fff;
-      border-color: var(--muted);
+      color: var(--text-strong);
+      border-color: var(--border-hi);
+      background: rgba(2, 132, 199, 0.06);
     }
 
-    /* Section */
-    .group-title {
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .filter-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
       font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-strong);
+      border-color: var(--border-hi);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.18), rgba(79, 70, 229, 0.18));
+      color: var(--text-strong);
+      border-color: var(--cyan);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.16);
+    }
+
+    /* Group */
+    .group-block {
+      margin-bottom: 24px;
+    }
+
+    .group-block.hidden {
+      display: none;
+    }
+
+    .group-title {
+      font-size: 12.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--muted);
-      margin: 22px 0 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .group-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
     }
 
     .stack {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
     }
 
     /* Card */
     .card {
       background: var(--card);
-      border: 1px solid var(--line-soft);
-      border-radius: 12px;
-      padding: 16px 18px;
-      transition: background 0.15s, border-color 0.15s;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 17px 20px;
+      box-shadow: 0 4px 14px -10px rgba(15, 23, 42, 0.25);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
 
     .card:hover {
       background: var(--card-hover);
-      border-color: var(--line);
+      border-color: var(--border-hi);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-card);
     }
 
     .card-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .card-title {
       font-size: 15.5px;
       font-weight: 700;
-      color: #fff;
+      color: var(--text-strong);
     }
 
-    .note-danger {
-      font-size: 12px;
-      color: var(--danger);
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
       white-space: nowrap;
     }
 
-    .note-warn {
-      font-size: 12px;
-      color: var(--warn);
-      white-space: nowrap;
+    .badge-danger {
+      color: var(--rose);
+      background: rgba(225, 29, 72, 0.11);
+      border: 1px solid rgba(225, 29, 72, 0.25);
     }
 
-    .note-info {
-      font-size: 12px;
-      color: var(--accent);
-      white-space: nowrap;
+    .badge-warn {
+      color: var(--amber);
+      background: rgba(180, 83, 9, 0.11);
+      border: 1px solid rgba(180, 83, 9, 0.25);
+    }
+
+    .badge-info {
+      color: var(--cyan);
+      background: rgba(2, 132, 199, 0.11);
+      border: 1px solid rgba(2, 132, 199, 0.25);
     }
 
     .card-desc {
       font-size: 13.5px;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 13px;
     }
 
-    /* Inline delete list input (Mục 8) */
+    /* Delete list generator bar (Mục 8) */
     .del-bar {
       display: flex;
       flex-wrap: wrap;
@@ -253,52 +429,55 @@
     .del-bar label {
       font-size: 13.5px;
       font-weight: 600;
-      color: #cbd5e1;
+      color: var(--text-strong);
     }
 
     .del-input {
       flex: 1;
-      min-width: 240px;
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
+      min-width: 230px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
       background: var(--code);
-      color: #fff;
+      color: #ffffff;
       font-family: 'Cascadia Code', 'Consolas', monospace;
       font-size: 13.5px;
       font-weight: 600;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
     .del-input:focus {
       outline: none;
-      border-color: var(--accent);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
     }
 
     .del-input::placeholder {
-      color: #64748b;
+      color: var(--placeholder);
       font-weight: 400;
     }
 
     .del-count {
       font-size: 12.5px;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.1);
-      padding: 5px 10px;
+      font-weight: 700;
+      color: var(--rose);
+      background: rgba(225, 29, 72, 0.11);
+      border: 1px solid rgba(225, 29, 72, 0.24);
+      padding: 5px 11px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
-    /* Code block */
+    /* Code box */
     .cmd-box {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
       background: var(--code);
-      border: 1px solid var(--line-soft);
-      border-radius: 9px;
-      padding: 10px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 11px;
+      padding: 11px 13px;
     }
 
     .cmd-scroll {
@@ -312,39 +491,70 @@
     }
 
     .cmd-scroll::-webkit-scrollbar-thumb {
-      background: #283859;
+      background: var(--scrollbar);
       border-radius: 4px;
     }
 
     pre {
       font-family: 'Cascadia Code', 'Consolas', monospace;
       font-size: 13px;
-      color: #e2e8f0;
+      color: var(--code-text);
       white-space: pre;
       margin: 0;
     }
 
     .btn-copy {
       flex-shrink: 0;
-      background: var(--accent);
-      color: #061021;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: var(--copy-fg);
       border: none;
-      border-radius: 7px;
-      padding: 6px 12px;
+      border-radius: 8px;
+      padding: 6px 13px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      transition: transform 0.12s, filter 0.15s, background 0.15s;
     }
 
     .btn-copy:hover {
-      background: var(--accent-dark);
-      color: #fff;
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-copy:active {
+      transform: scale(0.97);
     }
 
     .btn-copy.copied {
-      background: var(--ok);
-      color: #fff;
+      background: var(--emerald);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 50;
+      background: var(--toast-bg);
+      color: var(--emerald);
+      border: 1px solid rgba(5, 150, 105, 0.4);
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     @media (max-width: 640px) {
@@ -353,16 +563,424 @@
       }
       .card-head {
         flex-direction: column;
-        gap: 2px;
+        align-items: flex-start;
+        gap: 6px;
       }
     }
+  
+
+    /* ===== Visual polish: refined developer-tool dashboard ===== */
+    :root {
+      color-scheme: dark;
+      --radius-card: 16px;
+      --focus-ring: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-color: var(--scrollbar) transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-top: 38px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+      color: #041020;
+      background: rgba(56, 189, 248, 0.7);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .wrap {
+      max-width: 1040px;
+    }
+
+    .header {
+      position: relative;
+      overflow: hidden;
+      padding: 25px 27px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 88% 0%, rgba(56, 189, 248, 0.12), transparent 34%),
+        var(--header-bg);
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18px;
+      bottom: 18px;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: linear-gradient(180deg, var(--cyan), var(--indigo));
+      opacity: .9;
+    }
+
+    .header h1 {
+      font-size: clamp(21px, 3vw, 27px);
+      line-height: 1.25;
+    }
+
+    .header p {
+      max-width: 720px;
+      line-height: 1.65;
+    }
+
+    .ext-chip {
+      letter-spacing: .02em;
+    }
+
+    .theme-btn,
+    .btn-reset,
+    .filter-btn {
+      min-height: 36px;
+    }
+
+    .guide {
+      padding: 17px 21px;
+      border-radius: 15px;
+      line-height: 1.7;
+    }
+
+    .guide-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-title::before {
+      content: "›";
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, .12);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .toolbar {
+      top: 10px;
+      border-radius: 15px;
+      padding: 13px 16px;
+    }
+
+    input[type="number"],
+    .del-input {
+      min-height: 38px;
+      border-radius: 10px;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .filter-bar {
+      gap: 9px;
+      margin-bottom: 25px;
+    }
+
+    .filter-btn {
+      padding: 7px 15px;
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+    }
+
+    .group-block {
+      margin-bottom: 29px;
+      scroll-margin-top: 90px;
+    }
+
+    .group-title {
+      font-size: 11.5px;
+      letter-spacing: .12em;
+      margin-bottom: 13px;
+    }
+
+    .stack {
+      gap: 14px;
+    }
+
+    .card {
+      padding: 18px 20px;
+      border-radius: var(--radius-card);
+      box-shadow: 0 5px 18px -15px rgba(0, 0, 0, .55);
+    }
+
+    .card-title {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .card-desc {
+      line-height: 1.65;
+      max-width: 850px;
+    }
+
+    .badge {
+      letter-spacing: .01em;
+      padding: 4px 10px;
+    }
+
+    .cmd-box {
+      align-items: center;
+      gap: 14px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(148, 163, 184, .035), transparent 55%),
+        var(--code);
+    }
+
+    .cmd-scroll {
+      min-width: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
+    }
+
+    pre {
+      font-size: 12.8px;
+      line-height: 1.7;
+      tab-size: 4;
+    }
+
+    .btn-copy {
+      min-width: 70px;
+      min-height: 32px;
+      border-radius: 9px;
+      letter-spacing: .01em;
+    }
+
+    .btn-copy:focus-visible,
+    .theme-btn:focus-visible,
+    .filter-btn:focus-visible,
+    .btn-reset:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+      box-shadow: none;
+    }
+
+    .toast {
+      bottom: 24px;
+      right: 24px;
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    html[data-theme="light"] .header {
+      box-shadow: 0 16px 38px -26px rgba(15, 23, 42, .28);
+    }
+
+    html[data-theme="light"] .cmd-box {
+      border-color: rgba(148, 163, 184, .22);
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 20px 14px 48px;
+      }
+
+      .wrap {
+        width: 100%;
+      }
+
+      .header {
+        padding: 21px 19px 21px 22px;
+        gap: 14px;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .toolbar {
+        top: 8px;
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .range-inputs {
+        width: 100%;
+        gap: 10px;
+      }
+
+      .range-field {
+        flex: 1;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      input[type="number"] {
+        width: min(112px, 55%);
+      }
+
+      .btn-reset {
+        width: 100%;
+      }
+
+      .filter-bar {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding: 2px 1px 8px;
+        scrollbar-width: thin;
+      }
+
+      .filter-btn {
+        flex: 0 0 auto;
+      }
+
+      .card {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding-inline: 11px;
+      }
+
+      .header h1 {
+        font-size: 20px;
+      }
+
+      .header p {
+        font-size: 13px;
+      }
+
+      .guide {
+        padding: 14px 15px;
+        font-size: 13px;
+      }
+
+      .range-inputs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .range-field {
+        display: grid;
+        align-items: start;
+        gap: 5px;
+      }
+
+      input[type="number"] {
+        width: 100%;
+      }
+
+      .summary-pill {
+        grid-column: 1 / -1;
+        justify-self: start;
+      }
+
+      .card-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+      }
+
+      .card-title {
+        font-size: 14px;
+      }
+
+      .cmd-box {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .cmd-scroll {
+        width: 100%;
+      }
+
+      .btn-copy {
+        align-self: flex-end;
+      }
+
+      .del-input {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .del-bar label {
+        width: 100%;
+      }
+
+      .toast {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+
+  
+    .site-footer {
+      margin: 34px auto 0;
+      padding: 18px 12px 4px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      border-top: 1px solid var(--border);
+    }
+
+    .site-footer a {
+      color: var(--cyan);
+      font-style: italic;
+      font-weight: 700;
+      text-decoration: none;
+      text-underline-offset: 3px;
+      transition: color .18s ease, text-decoration-color .18s ease;
+    }
+
+    .site-footer a:hover {
+      color: var(--text-strong);
+      text-decoration: underline;
+    }
+
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="header">
-      <h1>Bộ Lệnh PowerShell Quản Lý &amp; Kiểm Tra Video (.mp4)</h1>
-      <p>Đổi tên hàng loạt, dọn file trùng lặp, lọc file thiếu/thừa và rà soát video lỗi.</p>
+      <div>
+        <h1>Bộ Lệnh PowerShell Quản Lý &amp; Kiểm Tra Video</h1>
+        <p>Đổi tên hàng loạt, dọn file trùng lặp, lọc file thiếu/thừa, kiểm tra video lỗi và tiện ích nhanh.</p>
+      </div>
+      <div class="header-actions">
+        <span class="ext-chip">*.MP4 · PowerShell</span>
+        <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Đổi giao diện sáng tối">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Sáng</span>
+        </button>
+      </div>
     </header>
 
     <section class="guide">
@@ -389,117 +1007,132 @@
       <button type="button" class="btn-reset" onclick="resetRange()">Mặc định 1–1400</button>
     </section>
 
-    <div class="group-title">Đổi tên &amp; dọn dẹp</div>
-    <div class="stack">
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">1. Cắt bỏ số thứ tự tải về ở đầu tên file</h2>
-        </div>
-        <p class="card-desc">Đổi tên dạng <code class="inline">1 - 820.mp4</code> thành <code class="inline">820.mp4</code>.</p>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre id="cmd1">Get-ChildItem *.mp4 | Where-Object { $_.Name -match '^\d+\s*-\s*(.+\.mp4)$' } | Rename-Item -NewName { $matches[1] }</pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+    <nav class="filter-bar" aria-label="Lọc nhóm lệnh">
+      <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Tất cả (8)</button>
+      <button type="button" class="filter-btn" data-filter="rename" onclick="setFilter('rename', this)">Đổi tên &amp; Dọn dẹp</button>
+      <button type="button" class="filter-btn" data-filter="check" onclick="setFilter('check', this)">Kiểm tra &amp; Đếm</button>
+      <button type="button" class="filter-btn" data-filter="extra" onclick="setFilter('extra', this)">File thừa &amp; Lỗi</button>
+      <button type="button" class="filter-btn" data-filter="tools" onclick="setFilter('tools', this)">Tiện ích bổ sung</button>
+    </nav>
 
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">2. Xóa toàn bộ file trùng lặp có đuôi (1), (2), (3)...</h2>
-          <span class="note-danger">Xóa vĩnh viễn</span>
-        </div>
-        <p class="card-desc">Xóa bản sao như <code class="inline">1202 (1).mp4</code>, giữ lại <code class="inline">1202.mp4</code>.</p>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre id="cmd2">Get-ChildItem -Filter "* (*).mp4" | Remove-Item -Force</pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+    <div class="group-block" data-group="rename">
+      <div class="group-title">Đổi tên &amp; dọn dẹp</div>
+      <div class="stack">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">1. Cắt bỏ số thứ tự tải về ở đầu tên file</h2>
+          </div>
+          <p class="card-desc">Đổi tên dạng <code class="inline">1 - 820.mp4</code> thành <code class="inline">820.mp4</code>.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd1">Get-ChildItem *.mp4 | Where-Object { $_.Name -match '^\d+\s*-\s*(.+\.mp4)$' } | Rename-Item -NewName { $matches[1] }</pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">2. Xóa toàn bộ file trùng lặp có đuôi (1), (2), (3)...</h2>
+            <span class="badge badge-danger">Xóa vĩnh viễn</span>
+          </div>
+          <p class="card-desc">Xóa bản sao như <code class="inline">1202 (1).mp4</code>, giữ lại <code class="inline">1202.mp4</code>.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd2">Get-ChildItem -Filter "* (*).mp4" | Remove-Item -Force</pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+      </div>
     </div>
 
-    <div class="group-title">Kiểm tra file thiếu &amp; đếm số lượng</div>
-    <div class="stack">
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">3A. Xuất danh sách số bị thiếu ra file thieu.txt</h2>
-        </div>
-        <p class="card-desc">Tạo file <code class="inline">thieu.txt</code> ngay trong thư mục hiện tại.</p>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre id="cmd3a"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+    <div class="group-block" data-group="check">
+      <div class="group-title">Kiểm tra file thiếu &amp; đếm số lượng</div>
+      <div class="stack">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">3A. Xuất danh sách số bị thiếu ra file thieu.txt</h2>
+          </div>
+          <p class="card-desc">Tạo file <code class="inline">thieu.txt</code> ngay trong thư mục hiện tại.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd3a"></pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
 
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">3B. Xem nhanh danh sách số bị thiếu trên màn hình</h2>
-        </div>
-        <p class="card-desc">In trực tiếp các số đang thiếu ra cửa sổ PowerShell.</p>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre id="cmd3b"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">3B. Xem nhanh danh sách số bị thiếu trên màn hình</h2>
+          </div>
+          <p class="card-desc">In trực tiếp các số đang thiếu ra cửa sổ PowerShell.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd3b"></pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
 
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">5A. Đếm số lượng file ĐÃ CÓ trong khoảng</h2>
-        </div>
-        <p class="card-desc">Đếm số file chuẩn đã tồn tại trong dải số đã chọn.</p>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre id="cmd5a"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">5A. Đếm số lượng file ĐÃ CÓ trong khoảng</h2>
+          </div>
+          <p class="card-desc">Đếm số file chuẩn đã tồn tại trong dải số đã chọn.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd5a"></pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
 
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">5B. Đếm số lượng file ĐANG THIẾU trong khoảng</h2>
-        </div>
-        <p class="card-desc">Đếm tổng số file còn thiếu trong dải số đã chọn.</p>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre id="cmd5b"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">5B. Đếm số lượng file ĐANG THIẾU trong khoảng</h2>
+          </div>
+          <p class="card-desc">Đếm tổng số file còn thiếu trong dải số đã chọn.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd5b"></pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+      </div>
     </div>
 
-    <div class="group-title">File thừa &amp; file lỗi</div>
-    <div class="stack">
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">4. Kiểm tra các file bị thừa hoặc sai định dạng</h2>
-          <span class="note-warn">Chỉ liệt kê</span>
-        </div>
-        <p class="card-desc">Lọc file nằm ngoài dải chuẩn, file chưa đổi tên hoặc file khác.</p>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre id="cmd4"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+    <div class="group-block" data-group="extra">
+      <div class="group-title">File thừa &amp; file lỗi</div>
+      <div class="stack">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">4. Kiểm tra các file bị thừa hoặc sai định dạng</h2>
+            <span class="badge badge-warn">Chỉ liệt kê</span>
+          </div>
+          <p class="card-desc">Lọc file nằm ngoài dải chuẩn, file chưa đổi tên hoặc file khác.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd4"></pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
 
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">6. Kiểm tra video bị lỗi (dưới 100 KB / 0 KB)</h2>
-          <span class="note-warn">Chỉ liệt kê</span>
-        </div>
-        <p class="card-desc">Tìm các file <code class="inline">.mp4</code> dung lượng nhỏ bất thường để làm lại.</p>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre id="cmd6">Get-ChildItem -Filter "*.mp4" | Where-Object { $_.Length -lt 100KB } | Select-Object Name, Length</pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">6. Kiểm tra video bị lỗi (dưới 100 KB / 0 KB)</h2>
+            <span class="badge badge-warn">Chỉ liệt kê</span>
+          </div>
+          <p class="card-desc">Tìm các file <code class="inline">.mp4</code> dung lượng nhỏ bất thường để làm lại.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd6">Get-ChildItem -Filter "*.mp4" | Where-Object { $_.Length -lt 100KB } | Select-Object Name, Length</pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+      </div>
     </div>
 
-    <div class="group-title">Tiện ích bổ sung</div>
-    <div class="stack">
-      <!-- Mục 7: Giữ màn hình sáng tạm thời -->
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">7. Giữ màn hình luôn sáng tạm thời</h2>
-          <span class="note-info">Tự hủy khi đóng cửa sổ</span>
-        </div>
-        <p class="card-desc">Chống tắt màn hình và chế độ ngủ khi treo máy (tự hủy khi đóng cửa sổ PowerShell).</p>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre><code>$code = @'
+    <div class="group-block" data-group="tools">
+      <div class="group-title">Tiện ích bổ sung</div>
+      <div class="stack">
+        <!-- Mục 7: Giữ màn hình sáng tạm thời -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">7. Giữ màn hình luôn sáng tạm thời</h2>
+            <span class="badge badge-info">Tự hủy khi đóng cửa sổ</span>
+          </div>
+          <p class="card-desc">Chống tắt màn hình và chế độ ngủ khi treo máy (tự hủy khi đóng cửa sổ PowerShell).</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre><code>$code = @'
 [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
 public static extern uint SetThreadExecutionState(uint esFlags);
 '@
@@ -507,44 +1140,76 @@ $ste = Add-Type -MemberDefinition $code -Name System -Namespace Win32 -PassThru
 $null = $ste::SetThreadExecutionState([uint32]"0x80000003")
 Write-Host "Dang giu man hinh luon sang... Nhan Ctrl+C hoac dong cua so de tat." -ForegroundColor Green
 while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
 
-      <!-- Mục 8: Nhập danh sách số thứ tự để gen câu lệnh xóa file -->
-      <article class="card">
-        <div class="card-head">
-          <h2 class="card-title">8. Xóa hàng loạt file theo danh sách số nhập vào</h2>
-          <span class="note-danger">Xóa vĩnh viễn</span>
-        </div>
-        <p class="card-desc">Nhập các số thứ tự file cần xóa cách nhau bằng dấu <code class="inline">,</code> để tự động tạo câu lệnh xóa tương ứng.</p>
-        <div class="del-bar">
-          <label for="deleteList">Danh sách số</label>
-          <input
-            type="text"
-            id="deleteList"
-            class="del-input"
-            value="101, 105, 200"
-            placeholder="Ví dụ: 101, 105, 200"
-            oninput="updateDeleteCommand()"
-          />
-          <span class="del-count" id="deleteCount">3 file</span>
-        </div>
-        <div class="cmd-box">
-          <div class="cmd-scroll"><pre id="cmd8"></pre></div>
-          <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
-        </div>
-      </article>
+        <!-- Mục 8: Nhập danh sách số thứ tự để gen câu lệnh xóa file -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">8. Xóa hàng loạt file theo danh sách số nhập vào</h2>
+            <span class="badge badge-danger">Xóa vĩnh viễn</span>
+          </div>
+          <p class="card-desc">Nhập các số thứ tự file cần xóa cách nhau bằng dấu <code class="inline">,</code> để tự động tạo câu lệnh xóa tương ứng.</p>
+          <div class="del-bar">
+            <label for="deleteList">Danh sách số</label>
+            <input
+              type="text"
+              id="deleteList"
+              class="del-input"
+              value="101, 105, 200"
+              placeholder="Ví dụ: 101, 105, 200"
+              oninput="updateDeleteCommand()"
+            />
+            <span class="del-count" id="deleteCount">3 file</span>
+          </div>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd8"></pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+      </div>
     </div>
   </div>
 
+
+    <footer class="site-footer">
+      Created by <a href="https://www.facebook.com/congminhnguyenn" target="_blank" rel="noopener noreferrer"><i>Cong Minh Nguyen</i></a>
+    </footer>
+
+  <div class="toast" id="toast">Đã sao chép lệnh</div>
+
   <script>
+    const htmlEl = document.documentElement;
+    const themeIconEl = document.getElementById('themeIcon');
+    const themeLabelEl = document.getElementById('themeLabel');
     const startEl = document.getElementById('startNum');
     const endEl = document.getElementById('endNum');
     const summaryEl = document.getElementById('rangeSummary');
     const deleteListEl = document.getElementById('deleteList');
     const deleteCountEl = document.getElementById('deleteCount');
     const cmd8El = document.getElementById('cmd8');
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+
+    function applyTheme(theme) {
+      const nextTheme = theme === 'light' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', nextTheme);
+      localStorage.setItem('ps_mp4_theme', nextTheme);
+
+      if (nextTheme === 'light') {
+        themeIconEl.textContent = '🌙';
+        themeLabelEl.textContent = 'Tối';
+      } else {
+        themeIconEl.textContent = '☀️';
+        themeLabelEl.textContent = 'Sáng';
+      }
+    }
+
+    function toggleTheme() {
+      const current = htmlEl.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
 
     const savedStart = localStorage.getItem('ps_mp4_start');
     const savedEnd = localStorage.getItem('ps_mp4_end');
@@ -561,10 +1226,10 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       if (end >= start) {
         const total = end - start + 1;
         summaryEl.textContent = `${total.toLocaleString('vi-VN')} file (${start} – ${end})`;
-        summaryEl.style.color = 'var(--accent)';
+        summaryEl.style.color = 'var(--cyan)';
       } else {
         summaryEl.textContent = 'Kiểm tra lại khoảng số';
-        summaryEl.style.color = 'var(--danger)';
+        summaryEl.style.color = 'var(--rose)';
       }
 
       document.getElementById('cmd3a').textContent =
@@ -611,10 +1276,30 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
 }`;
     }
 
+    function setFilter(group, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.group-block').forEach(block => {
+        if (group === 'all' || block.dataset.group === group) {
+          block.classList.remove('hidden');
+        } else {
+          block.classList.add('hidden');
+        }
+      });
+    }
+
     function resetRange() {
       startEl.value = 1;
       endEl.value = 1400;
       updateCommands();
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
     }
 
     function copyCommand(btn) {
@@ -627,6 +1312,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         const oldText = btn.textContent;
         btn.textContent = 'Đã copy';
         btn.classList.add('copied');
+        showToast('✓ Đã sao chép lệnh vào Clipboard');
         setTimeout(() => {
           btn.textContent = oldText;
           btn.classList.remove('copied');
@@ -634,6 +1320,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       });
     }
 
+    applyTheme(localStorage.getItem('ps_mp4_theme') || 'dark');
     updateCommands();
     updateDeleteCommand();
   </script>
