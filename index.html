@@ -7,1022 +7,156 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4Z' fill='%230b1220' opacity='.28'/%3E%3Cpath d='M21 24l8 8-8 8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M34 40h10' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4Z' fill='%230b1220' opacity='.28'/%3E%3Cpath d='M21 24l8 8-8 8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M34 40h10' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
-    :root,
-    html[data-theme="dark"] {
-      --bg: #070b14;
-      --bg-glow:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.18), transparent),
-        radial-gradient(ellipse 50% 40% at 90% 15%, rgba(129, 140, 248, 0.13), transparent),
-        radial-gradient(ellipse 45% 35% at 10% 80%, rgba(52, 211, 153, 0.08), transparent);
-      --header-bg: linear-gradient(135deg, rgba(19, 29, 52, 0.9), rgba(15, 23, 42, 0.72));
-      --surface: rgba(15, 23, 42, 0.8);
-      --toolbar-bg: rgba(12, 19, 36, 0.9);
-      --card: rgba(19, 29, 52, 0.86);
-      --card-hover: rgba(25, 39, 69, 0.96);
-      --code: #04070e;
-      --code-text: #e2e8f0;
-      --inline-code-bg: #04070e;
-      --inline-code-text: #7dd3fc;
-      --title-grad: linear-gradient(90deg, #ffffff 10%, #38bdf8 60%, #818cf8 100%);
-      --border: rgba(148, 163, 184, 0.15);
-      --border-hi: rgba(56, 189, 248, 0.42);
-      --text: #f8fafc;
-      --text-strong: #ffffff;
-      --text-body: #cbd5e1;
-      --muted: #94a3b8;
-      --placeholder: #64748b;
-      --scrollbar: #243656;
-      --cyan: #38bdf8;
-      --indigo: #818cf8;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --copy-fg: #041020;
-      --toast-bg: #0f291e;
-      --shadow-card: 0 12px 26px -14px rgba(56, 189, 248, 0.22);
-    }
-
-    html[data-theme="light"] {
-      --bg: #f4f7fb;
-      --bg-glow:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(2, 132, 199, 0.11), transparent),
-        radial-gradient(ellipse 55% 40% at 90% 10%, rgba(79, 70, 229, 0.08), transparent),
-        radial-gradient(ellipse 45% 35% at 10% 85%, rgba(16, 185, 129, 0.07), transparent);
-      --header-bg: linear-gradient(135deg, #ffffff, #f8fafc);
-      --surface: rgba(255, 255, 255, 0.88);
-      --toolbar-bg: rgba(255, 255, 255, 0.92);
-      --card: #ffffff;
-      --card-hover: #f8fbff;
-      --code: #0f172a;
-      --code-text: #f1f5f9;
-      --inline-code-bg: #e0f2fe;
-      --inline-code-text: #0369a1;
-      --title-grad: linear-gradient(90deg, #0f172a 15%, #0284c7 65%, #4f46e5 100%);
-      --border: #e2e8f0;
-      --border-hi: #0284c7;
-      --text: #0f172a;
-      --text-strong: #0f172a;
-      --text-body: #334155;
-      --muted: #64748b;
-      --placeholder: #94a3b8;
-      --scrollbar: #334155;
-      --cyan: #0284c7;
-      --indigo: #4f46e5;
-      --emerald: #059669;
-      --amber: #b45309;
-      --rose: #e11d48;
-      --copy-fg: #ffffff;
-      --toast-bg: #ecfdf5;
-      --shadow-card: 0 10px 24px -12px rgba(15, 23, 42, 0.14);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      background-image: var(--bg-glow);
-      background-attachment: fixed;
-      color: var(--text);
-      line-height: 1.55;
-      padding: 32px 18px 72px;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .wrap {
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-
-    /* Header */
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 22px;
-      padding: 22px 24px;
-      border-radius: 18px;
-      background: var(--header-bg);
-      border: 1px solid var(--border);
-      box-shadow: 0 16px 34px -22px rgba(15, 23, 42, 0.45);
-    }
-
-    .header h1 {
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: var(--title-grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .header p {
-      margin-top: 5px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .ext-chip {
-      font-family: 'Cascadia Code', 'Consolas', monospace;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--cyan);
-      background: rgba(2, 132, 199, 0.1);
-      border: 1px solid rgba(2, 132, 199, 0.28);
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
-    .theme-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--card);
-      color: var(--text-strong);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .theme-btn:hover {
-      border-color: var(--border-hi);
-      transform: translateY(-1px);
-    }
-
-    /* Guide */
-    .guide {
-      background: var(--surface);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--cyan);
-      border-radius: 14px;
-      padding: 15px 20px;
-      margin-bottom: 20px;
-      font-size: 13.5px;
-      color: var(--text-body);
-    }
-
-    .guide-title {
-      font-weight: 700;
-      color: var(--text-strong);
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
-
-    .guide ol {
-      padding-left: 20px;
-    }
-
-    .guide li + li {
-      margin-top: 4px;
-    }
-
-    code.inline {
-      font-family: 'Cascadia Code', 'Consolas', monospace;
-      font-size: 12.5px;
-      background: var(--inline-code-bg);
-      color: var(--inline-code-text);
-      padding: 2px 7px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-
-    /* Sticky Toolbar */
-    .toolbar {
-      position: sticky;
-      top: 12px;
-      z-index: 20;
-      background: var(--toolbar-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 18px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.35);
-    }
-
-    .toolbar:focus-within {
-      border-color: var(--border-hi);
-    }
-
-    .range-inputs {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .range-field {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13.5px;
-      color: var(--text-strong);
-      font-weight: 600;
-    }
-
-    input[type="number"] {
-      width: 102px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--code);
-      color: #ffffff;
-      font-family: 'Cascadia Code', 'Consolas', monospace;
-      font-size: 14px;
-      font-weight: 700;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    input[type="number"]:focus {
-      outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
-    }
-
-    .summary-pill {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--cyan);
-      background: linear-gradient(90deg, rgba(2, 132, 199, 0.13), rgba(79, 70, 229, 0.13));
-      border: 1px solid rgba(2, 132, 199, 0.25);
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-
-    .btn-reset {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .btn-reset:hover {
-      color: var(--text-strong);
-      border-color: var(--border-hi);
-      background: rgba(2, 132, 199, 0.06);
-    }
-
-    /* Filter Pills */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 22px;
-    }
-
-    .filter-btn {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .filter-btn:hover {
-      color: var(--text-strong);
-      border-color: var(--border-hi);
-    }
-
-    .filter-btn.active {
-      background: linear-gradient(90deg, rgba(2, 132, 199, 0.18), rgba(79, 70, 229, 0.18));
-      color: var(--text-strong);
-      border-color: var(--cyan);
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.16);
-    }
-
-    /* Group */
-    .group-block {
-      margin-bottom: 24px;
-    }
-
-    .group-block.hidden {
-      display: none;
-    }
-
-    .group-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .group-title::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .stack {
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-
-    /* Card */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 17px 20px;
-      box-shadow: 0 4px 14px -10px rgba(15, 23, 42, 0.25);
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .card:hover {
-      background: var(--card-hover);
-      border-color: var(--border-hi);
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 5px;
-    }
-
-    .card-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--text-strong);
-    }
-
-    .badge {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .badge-danger {
-      color: var(--rose);
-      background: rgba(225, 29, 72, 0.11);
-      border: 1px solid rgba(225, 29, 72, 0.25);
-    }
-
-    .badge-warn {
-      color: var(--amber);
-      background: rgba(180, 83, 9, 0.11);
-      border: 1px solid rgba(180, 83, 9, 0.25);
-    }
-
-    .badge-info {
-      color: var(--cyan);
-      background: rgba(2, 132, 199, 0.11);
-      border: 1px solid rgba(2, 132, 199, 0.25);
-    }
-
-    .card-desc {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-bottom: 13px;
-    }
-
-    /* Delete list generator bar (Mục 8) */
-    .del-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .del-bar label {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-strong);
-    }
-
-    .del-input {
-      flex: 1;
-      min-width: 230px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--code);
-      color: #ffffff;
-      font-family: 'Cascadia Code', 'Consolas', monospace;
-      font-size: 13.5px;
-      font-weight: 600;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .del-input:focus {
-      outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
-    }
-
-    .del-input::placeholder {
-      color: var(--placeholder);
-      font-weight: 400;
-    }
-
-    .del-count {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--rose);
-      background: rgba(225, 29, 72, 0.11);
-      border: 1px solid rgba(225, 29, 72, 0.24);
-      padding: 5px 11px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    /* Code box */
-    .cmd-box {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--code);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 11px;
-      padding: 11px 13px;
-    }
-
-    .cmd-scroll {
-      overflow-x: auto;
-      flex: 1;
-      padding-bottom: 2px;
-    }
-
-    .cmd-scroll::-webkit-scrollbar {
-      height: 5px;
-    }
-
-    .cmd-scroll::-webkit-scrollbar-thumb {
-      background: var(--scrollbar);
-      border-radius: 4px;
-    }
-
-    pre {
-      font-family: 'Cascadia Code', 'Consolas', monospace;
-      font-size: 13px;
-      color: var(--code-text);
-      white-space: pre;
-      margin: 0;
-    }
-
-    .btn-copy {
-      flex-shrink: 0;
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      color: var(--copy-fg);
-      border: none;
-      border-radius: 8px;
-      padding: 6px 13px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
-      transition: transform 0.12s, filter 0.15s, background 0.15s;
-    }
-
-    .btn-copy:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-
-    .btn-copy:active {
-      transform: scale(0.97);
-    }
-
-    .btn-copy.copied {
-      background: var(--emerald);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      z-index: 50;
-      background: var(--toast-bg);
-      color: var(--emerald);
-      border: 1px solid rgba(5, 150, 105, 0.4);
-      padding: 10px 16px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @media (max-width: 640px) {
-      .toolbar {
-        position: static;
-      }
-      .card-head {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
-      }
-    }
-  
-
-    /* ===== Visual polish: refined developer-tool dashboard ===== */
     :root {
       color-scheme: dark;
-      --radius-card: 16px;
-      --focus-ring: 0 0 0 3px rgba(56, 189, 248, 0.22);
+      --bg:#101114; --panel:#18191e; --side:#141519; --line:#2c2d35;
+      --ink:#f2f2f6; --soft:#abaebd; --well:#101115; --hover:#23242c;
+      --cyan:#b3acff; --tint:#292641; --rose:#ff969f; --warn:#edc285;
+      --rail:238px;
     }
-
-    html {
-      scroll-behavior: smooth;
-      scrollbar-color: var(--scrollbar) transparent;
+    [data-theme="light"] {
+      color-scheme:light;
+      --bg:#fafafd; --panel:#fff; --side:#f3f4f8; --line:#dcdee7;
+      --ink:#20212b; --soft:#595d70; --well:#f6f7fb; --hover:#e9eaf2;
+      --cyan:#5842be; --tint:#ece8ff; --rose:#ac263e; --warn:#945405;
     }
-
-    body {
-      min-height: 100vh;
-      padding-top: 38px;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
+    * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+    [hidden] { display:none!important }
+    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.55 "Segoe UI",system-ui,sans-serif; padding-left:var(--rail) }
+    button,input { font:inherit; color:inherit; border:1px solid var(--line); background:var(--well); border-radius:7px; padding:7px 11px; min-width:0 }
+    button,summary { cursor:pointer }
+    button { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:transparent; color:var(--soft); font-size:13px; font-weight:500; transition:background .15s,color .15s }
+    button:hover,summary:hover { color:var(--ink); background:var(--hover) }
+    button:disabled { opacity:.5; cursor:default }
+    :focus-visible { outline:2px solid var(--cyan); outline-offset:2px }
+    a,.inline { color:var(--cyan) }
+    svg { width:17px; height:17px; flex:none; vertical-align:middle }
+    aside { position:fixed; inset:0 auto 0 0; width:var(--rail); background:var(--side); border-right:1px solid var(--line); padding:18px 13px; display:flex; flex-direction:column; overflow:auto; z-index:5 }
+    .brand { display:flex; align-items:center; gap:10px; padding:0 8px 25px; font-weight:650; font-size:16px; letter-spacing:-.4px; white-space:nowrap }
+    .brand svg { background:linear-gradient(140deg,#998bff,#5843ca); color:white; width:31px; height:31px; padding:5px; border-radius:9px }
+    nav button,aside>button { width:100%; justify-content:flex-start; gap:11px; border:0; margin:2px 0; padding:9px 12px; white-space:nowrap }
+    nav button.active { color:var(--cyan); background:var(--tint); font-weight:600 }
+    nav small { margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums }
+    nav p { margin:27px 12px 7px; font-size:11px; color:var(--soft); font-weight:600; letter-spacing:1px }
+    aside>button { margin-top:auto }
+    .top,.search,.actions,.range-inputs,.range-field,.toolbar,.del-bar,.card-head,.heading { display:flex; align-items:center; gap:12px }
+    .top { position:sticky; top:0; z-index:3; background:var(--bg); border-bottom:1px solid var(--line); padding:13px 4%; color:var(--soft) }
+    .search { background:var(--panel); border:1px solid var(--line); padding:0 11px; border-radius:9px; width:min(440px,65%); margin-right:auto; gap:8px }
+    .search:focus-within { border-color:var(--cyan) }
+    .search input { background:none; border:none; padding:8px 0; flex:1; outline:none }
+    kbd { font:12px "Segoe UI",sans-serif; border:1px solid var(--line); padding:1px 6px; border-radius:4px; white-space:nowrap }
+    .wrap { max-width:1140px; margin:auto; padding:32px 4% }
+    .heading { justify-content:space-between; margin-bottom:20px }
+    h1 { font-size:27px; line-height:1.3; letter-spacing:-.8px; margin:0 }
+    .guide { color:var(--soft); margin:0 0 16px; font-size:13px }
+    summary { width:fit-content; border-radius:6px }
+    .toolbar,.del-bar,.range-inputs,.heading { flex-wrap:wrap }
+    .toolbar { justify-content:space-between; background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:13px 16px }
+    .range-field { gap:8px }
+    .range-inputs,.del-bar { color:var(--soft); font-size:13px }
+    input[type=number] { width:92px; color:var(--ink); font-weight:600 }
+    .del-input { flex:1; min-width:120px; color:var(--ink) }
+    .summary-pill,.del-count { color:var(--cyan); font-weight:600 }
+    .group-title { margin:27px 0 11px; color:var(--soft); font-weight:600; font-size:13px; display:flex; gap:9px; align-items:center }
+    .stack { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:16px 18px; scroll-margin-top:90px }
+    .card:hover { border-color:color-mix(in srgb,var(--line),var(--soft) 25%) }
+    .card-head { gap:10px; flex-wrap:wrap }
+    .card-title { flex:1; min-width:min(230px,100%); margin:0; font-size:15px; line-height:1.5 }
+    .fold { text-align:left; color:var(--ink); font:inherit; padding:0; border:none; gap:11px }
+    .fold:hover { background:transparent; color:var(--cyan) }
+    .fold svg { color:var(--cyan); background:var(--tint); width:32px; height:32px; padding:7px; border-radius:9px }
+    .actions { margin-left:auto; gap:4px }
+    .actions button:not(.btn-copy),#menu { padding:7px; border:0 }
+    .actions [aria-pressed=true] { color:var(--warn) }
+    .actions [aria-pressed=true] svg { fill:currentColor }
+    .badge { font-size:12px; color:var(--soft) }
+    .badge-danger { color:var(--rose); background:color-mix(in srgb,var(--rose) 10%,transparent); border-radius:5px; padding:2px 7px }
+    .badge-warn { color:var(--warn) }
+    .card-desc { margin:10px 0; color:var(--soft); font-size:13.5px }
+    .cmd-box { margin-top:12px; background:var(--well); border:1px solid var(--line); border-radius:9px; overflow:hidden }
+    .cmd-scroll { max-height:250px; overflow:auto; padding:13px 15px }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; font:13px/1.65 Consolas,monospace }
+    .prompt-card pre { font:14px/1.5 "Segoe UI",sans-serif }
+    .btn-copy { color:white; background:#6756d8; border:1px solid #8170ec; padding:5px 13px; min-width:72px; margin-left:5px }
+    .btn-copy:hover { background:#7665e6; color:white }
+    .btn-copy.copied { background:#207553 }
+    .folded>:not(.card-head) { display:none }
+    .folded .chevron { transform:rotate(-90deg) }
+    dialog { padding:0; background:var(--panel); border:0; border-radius:13px; margin:auto; width:min(1100px,94vw); max-height:90dvh; overflow:auto; color:var(--ink) }
+    dialog::backdrop { background:#05050ac9 }
+    dialog .cmd-scroll { max-height:60dvh }
+    .toast,#up { position:fixed; bottom:22px; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 5px 20px #0002; z-index:6 }
+    #up { right:24px }
+    .toast { left:50%; transform:translateX(-50%); padding:10px 16px; opacity:0; pointer-events:none }
+    .toast.show { opacity:1 }
+    .site-footer,#empty { text-align:center; color:var(--soft); padding:30px 0; font-size:13px }
+    @media(min-width:901px) {
+      body.compact { --rail:70px }
+      .compact aside :is(span,small,p) { display:none }
+      .compact nav button,.compact aside>button { justify-content:center }
     }
-
-    ::selection {
-      color: #041020;
-      background: rgba(56, 189, 248, 0.7);
+    @media(max-width:900px) {
+      body { padding:0 }
+      aside { display:none }
+      .drawer aside { display:flex }
+      .drawer #shade { display:block; position:fixed; inset:0; background:#0008; z-index:4 }
     }
-
-    button,
-    input {
-      font: inherit;
+    @media(max-width:640px) {
+      .wrap { padding:20px 13px }
+      .top { padding:10px; gap:6px }
+      kbd,#themeLabel { display:none }
+      .search { flex:1; min-width:0 }
+      h1 { font-size:22px }
+      .card { padding:13px }
+      .card-title { min-width:100% }
+      .range-field { flex-direction:column; align-items:start; gap:3px }
+      .actions { gap:0 }
+      .badge { font-size:11px }
+      .cmd-scroll { padding:10px }
     }
-
-    button:focus-visible,
-    input:focus-visible {
-      outline: none;
-      box-shadow: var(--focus-ring);
-    }
-
-    .wrap {
-      max-width: 1040px;
-    }
-
-    .header {
-      position: relative;
-      overflow: hidden;
-      padding: 25px 27px;
-      border-radius: 20px;
-      background:
-        radial-gradient(circle at 88% 0%, rgba(56, 189, 248, 0.12), transparent 34%),
-        var(--header-bg);
-    }
-
-    .header::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 18px;
-      bottom: 18px;
-      width: 3px;
-      border-radius: 0 4px 4px 0;
-      background: linear-gradient(180deg, var(--cyan), var(--indigo));
-      opacity: .9;
-    }
-
-    .header h1 {
-      font-size: clamp(21px, 3vw, 27px);
-      line-height: 1.25;
-    }
-
-    .header p {
-      max-width: 720px;
-      line-height: 1.65;
-    }
-
-    .ext-chip {
-      letter-spacing: .02em;
-    }
-
-    .theme-btn,
-    .btn-reset,
-    .filter-btn {
-      min-height: 36px;
-    }
-
-    .guide {
-      padding: 17px 21px;
-      border-radius: 15px;
-      line-height: 1.7;
-    }
-
-    .guide-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .guide-title::before {
-      content: "›";
-      display: inline-grid;
-      place-items: center;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, .12);
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .toolbar {
-      top: 10px;
-      border-radius: 15px;
-      padding: 13px 16px;
-    }
-
-    input[type="number"],
-    .del-input {
-      min-height: 38px;
-      border-radius: 10px;
-      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
-    }
-
-    .filter-bar {
-      gap: 9px;
-      margin-bottom: 25px;
-    }
-
-    .filter-btn {
-      padding: 7px 15px;
-      background: color-mix(in srgb, var(--card) 88%, transparent);
-    }
-
-    .group-block {
-      margin-bottom: 29px;
-      scroll-margin-top: 90px;
-    }
-
-    .group-title {
-      font-size: 11.5px;
-      letter-spacing: .12em;
-      margin-bottom: 13px;
-    }
-
-    .stack {
-      gap: 14px;
-    }
-
-    .card {
-      padding: 18px 20px;
-      border-radius: var(--radius-card);
-      box-shadow: 0 5px 18px -15px rgba(0, 0, 0, .55);
-    }
-
-    .card-title {
-      font-size: 15px;
-      line-height: 1.45;
-    }
-
-    .card-desc {
-      line-height: 1.65;
-      max-width: 850px;
-    }
-
-    .badge {
-      letter-spacing: .01em;
-      padding: 4px 10px;
-    }
-
-    .cmd-box {
-      align-items: center;
-      gap: 14px;
-      padding: 12px 13px;
-      border-radius: 12px;
-      background:
-        linear-gradient(135deg, rgba(148, 163, 184, .035), transparent 55%),
-        var(--code);
-    }
-
-    .cmd-scroll {
-      min-width: 0;
-      scrollbar-width: thin;
-      scrollbar-color: var(--scrollbar) transparent;
-    }
-
-    pre {
-      font-size: 12.8px;
-      line-height: 1.7;
-      tab-size: 4;
-    }
-
-    .btn-copy {
-      min-width: 70px;
-      min-height: 32px;
-      border-radius: 9px;
-      letter-spacing: .01em;
-    }
-
-    .btn-copy:focus-visible,
-    .theme-btn:focus-visible,
-    .filter-btn:focus-visible,
-    .btn-reset:focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 3px;
-      box-shadow: none;
-    }
-
-    .toast {
-      bottom: 24px;
-      right: 24px;
-      border-radius: 12px;
-      backdrop-filter: blur(12px);
-    }
-
-    html[data-theme="light"] {
-      color-scheme: light;
-    }
-
-    html[data-theme="light"] .header {
-      box-shadow: 0 16px 38px -26px rgba(15, 23, 42, .28);
-    }
-
-    html[data-theme="light"] .cmd-box {
-      border-color: rgba(148, 163, 184, .22);
-    }
-
-    @media (max-width: 760px) {
-      body {
-        padding: 20px 14px 48px;
-      }
-
-      .wrap {
-        width: 100%;
-      }
-
-      .header {
-        padding: 21px 19px 21px 22px;
-        gap: 14px;
-      }
-
-      .header-actions {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .toolbar {
-        top: 8px;
-        padding: 12px;
-        gap: 10px;
-      }
-
-      .range-inputs {
-        width: 100%;
-        gap: 10px;
-      }
-
-      .range-field {
-        flex: 1;
-        justify-content: space-between;
-        gap: 6px;
-      }
-
-      input[type="number"] {
-        width: min(112px, 55%);
-      }
-
-      .btn-reset {
-        width: 100%;
-      }
-
-      .filter-bar {
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        padding: 2px 1px 8px;
-        scrollbar-width: thin;
-      }
-
-      .filter-btn {
-        flex: 0 0 auto;
-      }
-
-      .card {
-        padding: 16px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      body {
-        padding-inline: 11px;
-      }
-
-      .header h1 {
-        font-size: 20px;
-      }
-
-      .header p {
-        font-size: 13px;
-      }
-
-      .guide {
-        padding: 14px 15px;
-        font-size: 13px;
-      }
-
-      .range-inputs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .range-field {
-        display: grid;
-        align-items: start;
-        gap: 5px;
-      }
-
-      input[type="number"] {
-        width: 100%;
-      }
-
-      .summary-pill {
-        grid-column: 1 / -1;
-        justify-self: start;
-      }
-
-      .card-head {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 7px;
-      }
-
-      .card-title {
-        font-size: 14px;
-      }
-
-      .cmd-box {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .cmd-scroll {
-        width: 100%;
-      }
-
-      .btn-copy {
-        align-self: flex-end;
-      }
-
-      .del-input {
-        min-width: 0;
-        width: 100%;
-      }
-
-      .del-bar label {
-        width: 100%;
-      }
-
-      .toast {
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
-        text-align: center;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-      }
-    }
-
-  
-    .site-footer {
-      margin: 34px auto 0;
-      padding: 18px 12px 4px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12.5px;
-      border-top: 1px solid var(--border);
-    }
-
-    .site-footer a {
-      color: var(--cyan);
-      font-style: italic;
-      font-weight: 700;
-      text-decoration: none;
-      text-underline-offset: 3px;
-      transition: color .18s ease, text-decoration-color .18s ease;
-    }
-
-    .site-footer a:hover {
-      color: var(--text-strong);
-      text-decoration: underline;
-    }
-
-
-    /* AI prompt utilities */
-    .prompt-card .cmd-box {
-      align-items: flex-start;
-    }
-    .prompt-card .cmd-scroll {
-      max-height: 340px;
-      overflow: auto;
-    }
-    .prompt-card pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      font-size: 13.5px;
-      line-height: 1.7;
-      tab-size: 4;
-    }
-    #cmd11 { line-height: 1.45; }
-    .excel-range { margin-bottom: 14px; }
-    .prompt-card .cmd-scroll::-webkit-scrollbar {
-      width: 7px;
-    }
-    .prompt-card .btn-copy {
-      position: sticky;
-      top: 0;
-    }
-    @media (max-width: 480px) {
-      .prompt-card .cmd-scroll { max-height: 280px; }
-      .prompt-card .btn-copy { align-self: flex-end; position: static; }
-    }
+    dialog .chevron { display:none }
+    dialog .card { border:0 }
+    .top #themeToggle { white-space:nowrap }
+    .top #themeIcon { font-size:16px }
+    .drawer #shade { cursor:pointer }
+    .btn-copy:disabled { opacity:.5 }
+    #shade { display:none }
+    @media(max-width:900px) { body.drawer #shade { display:block } }
   </style>
 </head>
 <body>
+  <div id="shade"></div>
+  <aside>
+    <div class="brand" data-icon="terminal"><span>MP4 Studio</span></div>
+    <nav id="nav" aria-label="Danh mục công cụ"></nav>
+    <button id="recent" title="Dùng gần đây" aria-label="Dùng gần đây" data-icon="terminal"><span>Dùng gần đây</span></button>
+  </aside>
+  <header class="top">
+    <button id="menu" data-icon="menu" aria-label="Ẩn hoặc hiện menu"></button>
+    <label class="search" data-icon="search">
+      <input type="search" id="search" placeholder="Tìm công cụ theo tên hoặc số…" aria-label="Tìm trong tất cả công cụ">
+      <kbd>Ctrl K</kbd>
+    </label>
+    <button id="themeToggle" onclick="toggleTheme()" aria-label="Đổi giao diện sáng tối">
+      <span id="themeIcon"></span><span id="themeLabel"></span>
+    </button>
+  </header>
+  <dialog id="reader"></dialog>
+  <button id="up" data-icon="up" hidden aria-label="Về đầu trang"></button>
   <div class="wrap">
-    <header class="header">
-      <div>
-        <h1>Bộ Lệnh PowerShell Quản Lý &amp; Kiểm Tra Video</h1>
-        <p>Đổi tên hàng loạt, dọn file trùng lặp, lọc file thiếu/thừa, kiểm tra video lỗi và tiện ích nhanh.</p>
-      </div>
-      <div class="header-actions">
-        <span class="ext-chip">*.MP4 · PowerShell</span>
-        <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Đổi giao diện sáng tối">
-          <span id="themeIcon">☀️</span>
-          <span id="themeLabel">Sáng</span>
-        </button>
-      </div>
-    </header>
-
-    <section class="guide">
-      <div class="guide-title">Mở PowerShell nhanh tại thư mục chứa video</div>
+    <div class="heading">
+      <h1 id="heading">Tất cả công cụ</h1>
+      <button id="foldAll">Thu gọn tất cả</button>
+    </div>
+    <details class="guide">
+      <summary>Mở PowerShell nhanh tại thư mục chứa video</summary>
       <ol>
         <li>Mở thư mục video trên Windows (ví dụ <code class="inline">E:\AI</code>).</li>
         <li>Nhấp vào <strong>thanh địa chỉ</strong> phía trên, gõ <code class="inline">powershell</code> rồi nhấn <strong>Enter</strong>.</li>
         <li>Bấm <strong>Copy</strong> lệnh bên dưới, sang PowerShell bấm <strong>chuột phải</strong> để dán và nhấn <strong>Enter</strong>.</li>
       </ol>
-    </section>
+    </details>
 
     <section class="toolbar">
       <div class="range-inputs">
@@ -1039,13 +173,7 @@
       <button type="button" class="btn-reset" onclick="resetRange()">Mặc định 1–1400</button>
     </section>
 
-    <nav class="filter-bar" aria-label="Lọc nhóm lệnh">
-      <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Tất cả (11)</button>
-      <button type="button" class="filter-btn" data-filter="rename" onclick="setFilter('rename', this)">Đổi tên &amp; Dọn dẹp</button>
-      <button type="button" class="filter-btn" data-filter="check" onclick="setFilter('check', this)">Kiểm tra &amp; Đếm</button>
-      <button type="button" class="filter-btn" data-filter="extra" onclick="setFilter('extra', this)">File thừa &amp; Lỗi</button>
-      <button type="button" class="filter-btn" data-filter="tools" onclick="setFilter('tools', this)">Tiện ích bổ sung</button>
-    </nav>
+    <p id="empty" hidden></p>
 
     <div class="group-block" data-group="rename">
       <div class="group-title">Đổi tên &amp; dọn dẹp</div>
@@ -1201,6 +329,11 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
           </div>
         </article>
 
+      </div>
+    </div>
+    <div class="group-block" data-group="ai">
+      <div class="group-title">AI Prompt</div>
+      <div class="stack">
         <!-- Mục 9: Tiện ích prompt AI -->
         <article class="card prompt-card">
           <div class="card-head">
@@ -1980,6 +1113,24 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
             <button type="button" class="btn-copy" onclick="copyCommand(this)" disabled>Đang tải...</button>
           </div>
         </article>
+
+        <article class="card prompt-card">
+          <div class="card-head">
+            <h2 class="card-title">12. Tạo ảnh nhân vật</h2>
+            <span class="badge badge-info">Prompt AI</span>
+          </div>
+          <p class="card-desc">Sao chép prompt tạo ảnh nhân vật. <a href="./nv_prompt.txt" target="_blank" rel="noopener noreferrer">Mở file nv_prompt.txt</a></p>
+          <div class="cmd-box">
+            <div class="cmd-scroll" tabindex="0" aria-label="Nội dung prompt tạo ảnh nhân vật"><pre id="cmd12">tạo cho tôi hình ảnh nhân vật tham chiếu,&amp;#x20;
+
+- **Bên trái:** Toàn thân từ cổ xuống chân, không hiển thị đầu và khuôn mặt, thể hiện đầy đủ trang phục, vóc dáng và giày.
+- **Ở giữa:** Chân dung chính diện, nhìn thẳng vào camera.
+- **Bên phải:** Chân dung nghiêng 90 độ, hướng mặt sang phải.
+
+&amp;#x20;Lưu ý, không tạo giống người nối tiếng,  tạo giống những gì mà bạn mô tả đã khóa để viết prompt ,thêm  tên nhân vật vào ảnh, chữ nhỏ góc dưới bên phải. nền ảnh màu xám\</pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)" disabled>Copy</button>
+          </div>
+        </article>
       </div>
     </div>
   </div>
@@ -2010,10 +1161,10 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       localStorage.setItem('ps_mp4_theme', nextTheme);
 
       if (nextTheme === 'light') {
-        themeIconEl.textContent = '🌙';
+        themeIconEl.textContent = '☾';
         themeLabelEl.textContent = 'Tối';
       } else {
-        themeIconEl.textContent = '☀️';
+        themeIconEl.textContent = '☼';
         themeLabelEl.textContent = 'Sáng';
       }
     }
@@ -2088,25 +1239,200 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
 }`;
     }
 
-    function setFilter(group, btn) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      document.querySelectorAll('.group-block').forEach(block => {
-        if (group === 'all' || block.dataset.group === group) {
-          block.classList.remove('hidden');
-        } else {
-          block.classList.add('hidden');
-        }
-      });
+    const paths = {
+      terminal:'M4 5l7 7-7 7M13 19h7',
+      all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+      star:'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z',
+      rename:'M3 6h7l2 2h9v12H3zM3 6V4h7l2 2',
+      check:'M9 17a7 7 0 1 1 1 0zM15 15l6 6M6 10l2 2 4-4',
+      extra:'M12 3L2 20h20zM12 9v4m0 3v.2',
+      tools:'M14 2L4 14h7l-1 8 10-13h-7z',
+      ai:'M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4ZM19 2v6m-3-3h6',
+      menu:'M3 4h18v16H3zM9 4v16',
+      search:'M10 17a7 7 0 1 1 0-14 7 7 0 1 1 0 14M15 15l6 6',
+      expand:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
+      down:'M6 9l6 6 6-6', close:'M5 5l14 14M5 19L19 5',
+      image:'M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M15 7h1v1h-1z',
+      sheet:'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
+      trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+      up:'M5 12l7-7 7 7M12 5v15'
+    };
+    function icon(name) {
+      return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
     }
+    const byId = id => document.getElementById(id);
+    const groups = [...document.querySelectorAll('.group-block')];
+    const cards = [...document.querySelectorAll('.card')];
+    const favorites = new Set((localStorage.getItem('mp4_favorites') || '').split(',').filter(Boolean));
+    const search = byId('search');
+    const modal = byId('reader');
+    const labels = {all:'Tất cả công cụ',star:'Yêu thích',rename:'Đổi tên & Dọn dẹp',check:'Kiểm tra & Đếm',extra:'File thừa & Lỗi',tools:'Tiện ích bổ sung',ai:'AI Prompt'};
+    let filter = 'all';
+    const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+    const remember = card => localStorage.setItem('mp4_last',card.id);
+    document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+    for (const [key,label] of Object.entries(labels)) {
+      if (key === 'rename') byId('nav').insertAdjacentHTML('beforeend','<p>DANH MỤC</p>');
+      const button = document.createElement('button');
+      button.title = label;
+      button.setAttribute('aria-label',label);
+      button.dataset.filter = key;
+      button.innerHTML = icon(key)+'<span>'+label+'</span><small></small>';
+      button.onclick = () => {
+        filter = key;
+        search.value = '';
+        document.body.classList.remove('drawer');
+        refresh();
+        window.scrollTo(0,0);
+      };
+      byId('nav').append(button);
+    }
+    function refresh() {
+      const q = normalize(search.value.trim());
+      const matches = (card,key) => key==='all' || (key==='star' ? favorites.has(card.id) : card.dataset.group===key);
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        const key = btn.dataset.filter;
+        btn.classList.toggle('active',key===filter);
+        btn.setAttribute('aria-pressed',key===filter);
+        btn.querySelector('small').textContent = new Set(cards.filter(c=>matches(c,key)).map(c=>c.id.match(/\d+/)[0])).size;
+      });
+      for (const card of cards) {
+        const found = /^\d+[ab]?$/.test(q)
+          ? card.id === 'tool'+q || card.id.match(/\d+/)[0] === q
+          : card.dataset.search.includes(q);
+        card.hidden = q ? !found : !matches(card,filter);
+      }
+      updateFoldLabel();
+      groups.forEach(g => g.hidden = !g.querySelector('.card:not([hidden])'));
+      byId('heading').textContent = q ? 'Kết quả tìm kiếm' : labels[filter];
+      byId('empty').hidden = cards.some(c=>!c.hidden);
+      byId('empty').textContent = q ? 'Không tìm thấy công cụ phù hợp.' : 'Bấm ngôi sao trên thẻ để thêm vào Yêu thích.';
+      document.querySelector('.toolbar').hidden = !cards.some(c=>!c.hidden && /^tool[345]/.test(c.id));
+      document.querySelector('.guide').hidden = !!q || filter==='ai';
+    }
+    function updateFoldLabel() {
+      byId('foldAll').hidden = !cards.some(c=>!c.hidden);
+      byId('foldAll').textContent = cards.some(c=>!c.hidden&&!c.classList.contains('folded'))
+        ? 'Thu gọn tất cả' : 'Mở tất cả';
+    }
+    function fold(card,closed) {
+      card.classList.toggle('folded',closed);
+      card.querySelectorAll('.fold,.chevron').forEach(b=>b.setAttribute('aria-expanded',!closed));
+    }
+    for (const card of cards) {
+      const title = card.querySelector('h2');
+      const number = title.textContent.split('.')[0].toLowerCase();
+      card.id = 'tool'+number;
+      card.dataset.group = card.closest('.group-block').dataset.group;
+      card.dataset.search = normalize(title.textContent+' '+card.querySelector('.card-desc').textContent+' '+labels[card.dataset.group]);
+      const glyph = card.querySelector('.badge-danger') ? 'trash' : ({11:'sheet',12:'image'})[number] || card.dataset.group;
+      const label = title.textContent;
+      title.innerHTML = '<button class="fold">'+icon(glyph)+'<span></span></button>';
+      title.querySelector('span').textContent = label;
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      card.querySelector('.card-head').append(actions);
+      function action(name,desc,handler) {
+        const b = document.createElement('button');
+        b.title = desc;
+        b.setAttribute('aria-label',desc);
+        b.innerHTML = icon(name);
+        b.onclick = handler;
+        actions.append(b);
+        return b;
+      }
+      const star = action('star','Yêu thích',()=>{
+        if (favorites.has(card.id)) favorites.delete(card.id);
+        else favorites.add(card.id);
+        star.setAttribute('aria-pressed',favorites.has(card.id));
+        localStorage.setItem('mp4_favorites',[...favorites].join(','));
+        if (!modal.open) refresh();
+      });
+      star.setAttribute('aria-pressed',favorites.has(card.id));
+      const expand = action('expand','Phóng to',()=>{
+        if (modal.open) return modal.close();
+        const marker = document.createComment(card.id);
+        const closed = card.classList.contains('folded');
+        remember(card);
+        card.before(marker);
+        fold(card,false);
+        modal.append(card);
+        modal.setAttribute('aria-label',label);
+        expand.innerHTML = icon('close');
+        expand.title = 'Đóng';
+        expand.setAttribute('aria-label','Đóng');
+        modal.onclose = ()=>{
+          marker.replaceWith(card);
+          expand.innerHTML = icon('expand');
+          expand.title = 'Phóng to';
+          expand.setAttribute('aria-label','Phóng to');
+          fold(card,closed);
+          refresh();
+          expand.focus({preventScroll:true});
+        };
+        modal.showModal();
+        expand.focus();
+      });
+      const toggle = () => {
+        if (modal.open) return modal.close();
+        remember(card);
+        fold(card,!card.classList.contains('folded'));
+        updateFoldLabel();
+      };
+      title.querySelector('button').onclick = toggle;
+      action('down','Thu gọn hoặc mở thẻ',toggle).className='chevron';
+      const copy = card.querySelector('.btn-copy');
+      actions.append(copy);
+      copy.addEventListener('click',()=>remember(card));
+      fold(card,false);
+    }
+    groups.forEach(g=>g.querySelector('.group-title').insertAdjacentHTML('afterbegin',icon(g.dataset.group)));
+    search.oninput = ()=>{refresh();window.scrollTo(0,0)};
+    document.addEventListener('keydown',e=>{
+      if (modal.open) return;
+      if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') {
+        e.preventDefault();
+        document.body.classList.remove('drawer');
+        search.focus();
+        search.select();
+      }
+      if (e.key==='Escape') {
+        document.body.classList.remove('drawer');
+        search.value='';
+        refresh();
+      }
+    });
+    byId('menu').onclick = ()=>document.body.classList.toggle(matchMedia('(max-width:900px)').matches?'drawer':'compact');
+    byId('shade').onclick = ()=>document.body.classList.remove('drawer');
+    byId('foldAll').onclick = ()=>{
+      const closed = cards.some(c=>!c.hidden&&!c.classList.contains('folded'));
+      cards.filter(c=>!c.hidden).forEach(c=>fold(c,closed));
+      byId('foldAll').textContent = closed?'Mở tất cả':'Thu gọn tất cả';
+    };
+    byId('up').onclick = ()=>window.scrollTo(0,0);
+    window.addEventListener('scroll',()=>byId('up').hidden=window.scrollY<420);
+    byId('recent').onclick = ()=>{
+      const card = byId(localStorage.getItem('mp4_last'));
+      if (!card) return showToast('Bạn chưa sử dụng công cụ nào.');
+      filter=card.dataset.group;
+      search.value='';
+      document.body.classList.remove('drawer');
+      refresh();
+      fold(card,false);
+      card.scrollIntoView();
+      updateFoldLabel();
+      card.querySelector('.fold').focus({preventScroll:true});
+    };
+    refresh();
 
     async function loadExcelPrompt() {
       const promptEl = document.getElementById('cmd11');
-      const copyButton = promptEl.closest('.cmd-box').querySelector('.btn-copy');
+      const copyButton = promptEl.closest('.card').querySelector('.btn-copy');
       const start = document.getElementById('excelA');
       const end = document.getElementById('excelZ');
       const count = document.getElementById('excelCount');
+      start.value = localStorage.getItem('excelA') || start.value;
+      end.value = localStorage.getItem('excelZ') || end.value;
       const startPattern = /(START PROMPT:\s*A\s*=\s*)\d+/;
       const endPattern = /(END PROMPT:\s*Z\s*=\s*)\d+/;
       let template = promptEl.textContent;
@@ -2116,6 +1442,10 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
         const z = end.valueAsNumber;
         const valid = Number.isSafeInteger(a) && Number.isSafeInteger(z) && a >= 1 && z >= 1;
         copyButton.disabled = !valid || z < a;
+        if (!copyButton.disabled) {
+          localStorage.setItem('excelA',a);
+          localStorage.setItem('excelZ',z);
+        }
         count.textContent = !valid ? 'Nhập hai số nguyên dương'
           : z < a ? 'Z phải lớn hơn hoặc bằng A'
           : (z - a + 1).toLocaleString('vi-VN') + ' prompt';
@@ -2148,6 +1478,24 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       }
     }
 
+    async function loadCharacterPrompt() {
+      const preview = document.getElementById('cmd12');
+      const copy = preview.closest('.card').querySelector('.btn-copy');
+      let text = preview.textContent;
+      if (location.protocol !== 'file:') {
+        try {
+          const response = await fetch('./nv_prompt.txt');
+          if (!response.ok) throw new Error(response.status);
+          const latest = await response.text();
+          if (latest.trim()) text = latest;
+        } catch {
+          showToast('Không tải được nv_prompt.txt');
+        }
+      }
+      preview.textContent = text.replaceAll('&#x20;', ' ');
+      copy.disabled = !preview.textContent.trim();
+    }
+
     function resetRange() {
       startEl.value = 1;
       endEl.value = 1400;
@@ -2162,7 +1510,7 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
     }
 
     function copyCommand(btn) {
-      const box = btn.closest('.cmd-box');
+      const box = btn.closest('.card').querySelector('.cmd-box');
       const codeEl = box.querySelector('code, pre');
       const text = codeEl ? codeEl.textContent : '';
       if (!text) return;
@@ -2182,7 +1530,7 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
         field.value = text;
         field.setAttribute('readonly', '');
         field.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none;';
-        document.body.appendChild(field);
+        (modal.open ? modal : document.body).appendChild(field);
         field.select();
         let ok = false;
         try { ok = document.execCommand('copy'); } catch (_) {}
@@ -2202,6 +1550,7 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
     updateCommands();
     updateDeleteCommand();
     loadExcelPrompt();
+    loadCharacterPrompt();
   </script>
 </body>
 </html>
