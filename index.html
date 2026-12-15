@@ -166,11 +166,11 @@
         </div>
         <div class="range-field">
           <label for="endNum">Đến số</label>
-          <input type="number" id="endNum" value="1400" min="1" oninput="updateCommands()" />
+          <input type="number" id="endNum" value="900" min="1" oninput="updateCommands()" />
         </div>
-        <span class="summary-pill" id="rangeSummary">1.400 file (1 – 1400)</span>
+        <span class="summary-pill" id="rangeSummary">900 file (1 – 900)</span>
       </div>
-      <button type="button" class="btn-reset" onclick="resetRange()">Mặc định 1–1400</button>
+      <button type="button" class="btn-reset" onclick="resetRange()">Mặc định 1–900</button>
     </section>
 
     <p id="empty" hidden></p>
@@ -1177,11 +1177,13 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
     const savedStart = localStorage.getItem('ps_mp4_start');
     const savedEnd = localStorage.getItem('ps_mp4_end');
     if (savedStart) startEl.value = savedStart;
-    if (savedEnd) endEl.value = savedEnd;
+    const oldDefault = savedStart === '1' && savedEnd === '1400' && !localStorage.getItem('mp4_range_v2');
+    if (savedEnd && !oldDefault) endEl.value = savedEnd;
+    localStorage.setItem('mp4_range_v2', '1');
 
     function updateCommands() {
       const start = parseInt(startEl.value, 10) || 1;
-      const end = parseInt(endEl.value, 10) || 1400;
+      const end = parseInt(endEl.value, 10) || Number(endEl.defaultValue);
 
       localStorage.setItem('ps_mp4_start', start);
       localStorage.setItem('ps_mp4_end', end);
@@ -1195,30 +1197,30 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
         summaryEl.style.color = 'var(--rose)';
       }
 
-      document.getElementById('cmd3a').textContent =
-        `1..900 | ForEach-Object { "{0:D3}" -f $_ } | Where-Object { !(Test-Path "$_.mp4") } | Out-File thieu.txt`;
-
-      document.getElementById('cmd3b').textContent =
-        `1..900 | ForEach-Object { "{0:D3}" -f $_ } | Where-Object { !(Test-Path "$_.mp4") }`;
+      const numbers = `${start}..${end} | ForEach-Object { "{0:D3}" -f $_ }`;
+      const missing = `${numbers} | Where-Object { !(Test-Path "$_.mp4") }`;
+      document.getElementById('cmd3a').textContent = `${missing} | Out-File thieu.txt`;
+      document.getElementById('cmd3b').textContent = missing;
 
       document.getElementById('cmd4').textContent =
-        `$chuan = ${start}..${end} | ForEach-Object { "$_.mp4" }\nGet-ChildItem -File | Where-Object { $chuan -notcontains $_.Name } | Select-Object Name`;
+        `$chuan = ${start}..${end} | ForEach-Object { "{0:D3}.mp4" -f $_ }\nGet-ChildItem -File | Where-Object { $chuan -notcontains $_.Name } | Select-Object Name`;
 
       document.getElementById('cmd5a').textContent =
-        `(${start}..${end} | Where-Object { Test-Path "$_.mp4" }).Count`;
+        `(${numbers} | Where-Object { Test-Path "$_.mp4" }).Count`;
 
       document.getElementById('cmd5b').textContent =
-        `(${start}..${end} | Where-Object { !(Test-Path "$_.mp4") }).Count`;
+        `(${missing}).Count`;
     }
 
     function updateDeleteCommand() {
       const raw = deleteListEl.value || '';
-      const items = [...new Set(
-        raw
-          .split(',')
-          .map(s => s.trim())
-          .filter(Boolean)
-      )];
+      const values = raw.split(',').map(s => s.trim()).filter(Boolean);
+      if (values.some(s => !/^\d+$/.test(s))) {
+        deleteCountEl.textContent = 'Danh sách không hợp lệ';
+        cmd8El.textContent = '# Chỉ nhập số nguyên cách nhau bằng dấu phẩy.';
+        return;
+      }
+      const items = [...new Set(values.map(s => s.padStart(3, '0')))];
 
       deleteCountEl.textContent = `${items.length} file`;
 
@@ -1227,7 +1229,7 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
         return;
       }
 
-      const psArray = items.map(n => `"${n.replace(/"/g, '')}"`).join(', ');
+      const psArray = items.map(n => `"${n}"`).join(', ');
       cmd8El.textContent =
 `@(${psArray}) | ForEach-Object {
     if (Test-Path "$_.mp4") {
@@ -1498,7 +1500,7 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
 
     function resetRange() {
       startEl.value = 1;
-      endEl.value = 1400;
+      endEl.value = endEl.defaultValue;
       updateCommands();
     }
 
