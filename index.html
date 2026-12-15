@@ -1196,10 +1196,10 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       }
 
       document.getElementById('cmd3a').textContent =
-        `${start}..${end} | Where-Object { !(Test-Path "$_.mp4") } | Out-File thieu.txt`;
+        `1..900 | ForEach-Object { "{0:D3}" -f $_ } | Where-Object { !(Test-Path "$_.mp4") } | Out-File thieu.txt`;
 
       document.getElementById('cmd3b').textContent =
-        `${start}..${end} | Where-Object { !(Test-Path "$_.mp4") }`;
+        `1..900 | ForEach-Object { "{0:D3}" -f $_ } | Where-Object { !(Test-Path "$_.mp4") }`;
 
       document.getElementById('cmd4').textContent =
         `$chuan = ${start}..${end} | ForEach-Object { "$_.mp4" }\nGet-ChildItem -File | Where-Object { $chuan -notcontains $_.Name } | Select-Object Name`;
