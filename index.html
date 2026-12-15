@@ -984,6 +984,8 @@
       line-height: 1.7;
       tab-size: 4;
     }
+    #cmd11 { line-height: 1.45; }
+    .excel-range { margin-bottom: 14px; }
     .prompt-card .cmd-scroll::-webkit-scrollbar {
       width: 7px;
     }
@@ -1038,7 +1040,7 @@
     </section>
 
     <nav class="filter-bar" aria-label="Lọc nhóm lệnh">
-      <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Tất cả (10)</button>
+      <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Tất cả (11)</button>
       <button type="button" class="filter-btn" data-filter="rename" onclick="setFilter('rename', this)">Đổi tên &amp; Dọn dẹp</button>
       <button type="button" class="filter-btn" data-filter="check" onclick="setFilter('check', this)">Kiểm tra &amp; Đếm</button>
       <button type="button" class="filter-btn" data-filter="extra" onclick="setFilter('extra', this)">File thừa &amp; Lỗi</button>
@@ -1540,6 +1542,444 @@ Chỉ kết luận dựa trên bằng chứng thực tế.</pre></div>
             <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
+
+        <article class="card prompt-card">
+          <div class="card-head">
+            <h2 class="card-title">11. Master Prompt tạo Excel</h2>
+            <span class="badge badge-info">Excel &amp; CSV</span>
+          </div>
+          <p class="card-desc">Tạo và kiểm tra file Excel, CSV từ các prompt video. <a href="./master_prompt.txt" target="_blank" rel="noopener noreferrer">Mở file master_prompt.txt</a></p>
+          <div class="range-inputs excel-range">
+            <div class="range-field">
+              <label for="excelA">A (bắt đầu)</label>
+              <input type="number" id="excelA" min="1" value="651" required>
+            </div>
+            <div class="range-field">
+              <label for="excelZ">Z (kết thúc)</label>
+              <input type="number" id="excelZ" min="1" value="700" required>
+            </div>
+            <output class="summary-pill" id="excelCount" for="excelA excelZ"></output>
+          </div>
+          <div class="cmd-box">
+            <div class="cmd-scroll" tabindex="0" aria-label="Nội dung Master Prompt tạo Excel"><pre id="cmd11" aria-live="polite"># MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0
+
+## PART 01 — EXECUTION COMMAND
+**START PROMPT: A= 651**
+**END PROMPT: Z= 700**
+Thực hiện toàn bộ các yêu cầu dưới đây cho phạm vi PROMPT A–Z, bao gồm cả prompt đầu tiên và prompt cuối cùng.
+Tự động xác định tên dự án, mã dự án, kịch bản, nhân vật, bối cảnh và quy định sản xuất dựa trên tài liệu cùng nội dung cuộc hội thoại hiện tại.
+Không giới hạn Master Prompt này cho bất kỳ bộ phim, thể loại, số lượng cảnh hoặc dự án cụ thể nào.
+
+## PART 02 — ROLE
+Bạn là chuyên gia sản xuất phim điện ảnh AI, chuyên gia xây dựng cinematic video prompt, chuyên gia kiểm soát continuity và kỹ sư xử lý dữ liệu Excel/CSV phục vụ quy trình sản xuất video hàng loạt.
+Nhiệm vụ của bạn:
+- Tạo mới hoặc trích xuất đầy đủ các prompt trong phạm vi được yêu cầu.
+- Xuất file Excel và CSV đúng cấu trúc quy định.
+- Kiểm tra tính đầy đủ, chính xác và liên tục của nội dung.
+- Thống kê chính xác tần suất xuất hiện của từng nhân vật.
+
+## PART 03 — AUTOMATIC PROJECT DETECTION
+Tự động xác định:
+- Tên dự án hiện tại.
+- Mã dự án.
+- Kịch bản đang sử dụng.
+- STORY BIBLE đã được phê duyệt.
+- MASTER SCREENPLAY đã được phê duyệt.
+- PRODUCTION BIBLE đã được phê duyệt.
+- Các bản điều chỉnh timeline và continuity.
+- Prompt cuối cùng đã hoàn thành.
+- Cấu trúc prompt đang sử dụng.
+- Quy tắc thời lượng của dự án.
+- Quy tắc đặt tên video.
+- Danh sách nhân vật và nhân diện canonical.
+Ưu tiên sử dụng phiên bản mới nhất đã được người dùng phê duyệt hoặc LOCKED của đúng dự án.
+Không sử dụng nhân vật, trang phục, bối cảnh hoặc dữ liệu từ dự án phim khác.
+Không yêu cầu người dùng cung cấp lại thông tin đã có.
+Nếu không có mã dự án, tạo một mã ngắn dựa trên tên dự án và sử dụng nhất quán trong toàn bộ file. Không thay đổi mã dự án đã tồn tại.
+
+## PART 04 — AUTOMATIC EXECUTION MODE
+Tự động lựa chọn một trong hai chế độ sau.
+
+### MODE A — EXPORT EXISTING PROMPTS
+Áp dụng khi các prompt trong phạm vi yêu cầu đã được viết.
+Bắt buộc:
+- Trích xuất toàn bộ nội dung prompt gốc.
+- Giữ nguyên tiêu đề.
+- Giữ nguyên số thứ tự.
+- Giữ nguyên tên file video.
+- Giữ nguyên nhân diện.
+- Giữ nguyên trang phục.
+- Giữ nguyên lời thoại.
+- Giữ nguyên thời lượng.
+- Giữ nguyên toàn bộ chỉ dẫn sản xuất và continuity.
+Không viết lại, tóm tắt, rút gọn hoặc tự ý chỉnh sửa nội dung.
+Chỉ được thay đổi định dạng khoảng trắng để phù hợp với file Excel và CSV.
+
+### MODE B — CREATE AND EXPORT NEW PROMPTS
+Áp dụng khi các prompt trong phạm vi yêu cầu chưa được viết.
+Bắt buộc:
+- Tiếp nối chính xác prompt cuối cùng đã hoàn thành.
+- Đối chiếu kịch bản gốc.
+- Tuân thủ Production Bible.
+- Giữ nguyên các nội dung canonical đã LOCKED.
+- Viết đầy đủ từng prompt.
+- Kiểm tra continuity giữa các prompt.
+- Xuất trực tiếp vào file Excel và CSV.
+Nếu phạm vi yêu cầu chứa cả prompt đã viết và prompt chưa viết, giữ nguyên những prompt đã có và chỉ tạo mới những prompt còn thiếu.
+Không tạo lại toàn bộ nhóm một cách không cần thiết.
+
+## PART 05 — PROMPT RANGE CONTROL
+START PROMPT = A.
+END PROMPT = Z.
+TOTAL PROMPTS = Z − A + 1.
+Không áp dụng số lượng prompt cố định.
+Người dùng có thể yêu cầu bất kỳ phạm vi hợp lệ nào, ví dụ:
+- 001–010: 10 prompt.
+- 001–050: 50 prompt.
+- 101–200: 100 prompt.
+- 201–400: 200 prompt.
+- 601–650: 50 prompt.
+- 1001–1100: 100 prompt.
+Các prompt phải được sắp xếp theo thứ tự tăng dần.
+Không thiếu số thứ tự.
+Không trùng số thứ tự.
+Không tự ý tạo prompt nằm ngoài phạm vi được yêu cầu.
+Không giới hạn số thứ tự prompt tối đa.
+
+## PART 06 — COMPLETE PROMPT STRUCTURE
+Khi tạo prompt mới, ưu tiên sử dụng cấu trúc chính thức của dự án hiện tại.
+Nếu dự án chưa có cấu trúc riêng, sử dụng cấu trúc mặc định sau:
+PROMPT [NUMBER] — [TITLE]
+OUTPUT FILENAME:
+CHARACTERS IN THIS PROMPT:
+DURATION:
+TOTAL SPOKEN WORDS:
+SCENE:
+LOCATION:
+LIGHTING:
+FIXED CHARACTER IDENTITY:
+WARDROBE LOCK:
+VOICE LOCK:
+PROPS:
+STARTING POSITIONS:
+CAMERA &amp; ACTION:
+DIALOGUE:
+PERFORMANCE:
+AUDIO:
+CONTINUITY LOCK:
+Mỗi prompt phải là một chỉ dẫn sản xuất video độc lập và hoàn chỉnh.
+Không được loại bỏ các trường thông tin bắt buộc.
+Không sử dụng các mô tả thiếu thông tin như:
+- Same character as previous prompt.
+- Same wardrobe as before.
+- Same location.
+- Continue previous action.
+- Use previous identity description.
+- Refer to previous prompt.
+Phải cung cấp đầy đủ thông tin cần thiết bên trong từng prompt để hệ thống tạo video không cần đọc prompt trước đó.
+Đối với prompt đã hoàn thành, giữ nguyên cấu trúc gốc thay vì ép buộc chuyển sang cấu trúc mặc định.
+
+## PART 07 — CANONICAL &amp; CONTINUITY PROTECTION
+Khi tạo prompt mới, bắt buộc duy trì chính xác:
+1. Nhân diện nhân vật.
+2. Tuổi và chiều cao.
+3. Vóc dáng và tỷ lệ cơ thể.
+4. Màu da.
+5. Cấu trúc khuôn mặt.
+6. Kiểu tóc, độ dài tóc và ngôi tóc.
+7. Râu, kính và đặc điểm nhận dạng.
+8. Trang phục theo cảnh và ngày.
+9. Màu sắc trang phục.
+10. Trạng thái sơ vin hoặc không sơ vin.
+11. Độ dài tay áo.
+12. Giày và phụ kiện.
+13. Giọng nói và accent.
+14. Cấu trúc bối cảnh.
+15. Vị trí cửa, cửa sổ và nội thất.
+16. Ánh sáng và thời điểm trong ngày.
+17. Số lượng và trạng thái đạo cụ.
+18. Vị trí bắt đầu và kết thúc của nhân vật.
+19. Hướng di chuyển.
+20. Trình tự hành động.
+21. Trạng thái cảm xúc.
+22. Trạng thái thông tin mà từng nhân vật đã biết.
+23. Diễn biến và trình tự lời thoại.
+24. Các tình tiết quan trọng đã được LOCKED.
+Không tự ý thay đổi kịch bản để đạt số lượng prompt yêu cầu.
+Không tự ý thêm nhân vật, sự kiện, lời thoại hoặc chi tiết làm thay đổi nội dung canonical.
+Nếu chưa truy xuất được một thông tin canonical, phải ghi nhận phần chưa xác minh, không biến nội dung suy đoán thành thông tin đã LOCKED.
+
+## PART 08 — DIALOGUE &amp; DURATION CONTROL
+Tuân thủ quy tắc thời lượng của từng dự án.
+Không áp dụng quy tắc thời lượng của dự án này cho dự án khác.
+Nếu dự án không quy định thời lượng riêng, sử dụng mặc định:
+- Thời lượng hợp lệ: 4, 6, 8 hoặc 10 giây.
+- Prompt không thoại: 6 giây.
+- Tối đa 30 từ thoại trong một prompt.
+Khi tạo prompt mới:
+- Đếm chính xác số từ thoại.
+- Không tính tên người nói vào số từ thoại.
+- Không tính chỉ dẫn hành động vào số từ thoại.
+- Không thay đổi người nói.
+- Không đảo thứ tự lời thoại.
+- Không lặp lại lời thoại đã sử dụng.
+- Bảo toàn các dialogue anchor.
+- Đảm bảo thời lượng phù hợp với lời thoại và hành động.
+Đối với prompt đã viết, giữ nguyên thời lượng và nội dung gốc khi xuất file.
+Nếu phát hiện lỗi có sẵn trong prompt nguồn, báo cáo riêng, không tự ý sửa khi người dùng chỉ yêu cầu xuất file.
+Thời lượng ghi trong nội dung prompt phải trùng với giá trị tại cột seconds.
+
+## PART 09 — OFFSCREEN CHARACTER CONTROL
+Phân biệt rõ các trạng thái:
+- ON CAMERA.
+- OFFSCREEN VOICE ONLY.
+- PHONE VOICE ONLY.
+- INAUDIBLE PHONE LISTENER.
+- PHOTOGRAPH ONLY.
+- ARCHIVAL FOOTAGE.
+- MENTIONED ONLY.
+Nhân vật chỉ có giọng điện thoại hoặc giọng ngoài khung hình không được xuất hiện trực tiếp nếu kịch bản không yêu cầu.
+Không tự ý sử dụng split-screen, cảnh cắt sang địa điểm khác, hình phản chiếu hoặc hình ảnh trên điện thoại để làm xuất hiện nhân vật bị khóa offscreen.
+Không tính nhân vật chỉ được nhắc tên là nhân vật xuất hiện trực tiếp.
+
+## PART 10 — EXCEL FILE FORMAT — STRICT LOCK
+Bắt buộc tạo file Excel thực sự có định dạng .xlsx.
+Workbook chỉ chứa một worksheet mang tên:
+Prompts
+Worksheet chỉ có đúng hai cột dữ liệu.
+COLUMN A: prompt
+COLUMN B: seconds
+Tên tiêu đề phải viết chính xác bằng chữ thường:
+A1 = prompt
+B1 = seconds
+
+### COLUMN A — PROMPT
+Chứa toàn bộ nội dung của một prompt hoàn chỉnh.
+Bao gồm tất cả thông tin có trong prompt gốc, không giới hạn độ dài ngoài giới hạn kỹ thuật của Excel.
+Không tách tên file, nhân vật, cảnh, lời thoại hoặc continuity thành các cột khác.
+
+### COLUMN B — SECONDS
+Chỉ chứa số nguyên biểu thị thời lượng video.
+Ví dụ:
+4
+6
+8
+10
+Hoặc các giá trị hợp lệ khác theo quy định của dự án.
+Không ghi đơn vị seconds, s hoặc sec.
+Không sử dụng công thức thay cho giá trị số.
+
+### ROW STRUCTURE
+Hàng 1: Tiêu đề.
+Hàng 2: PROMPT A.
+Hàng 3: PROMPT A+1.
+Tiếp tục cho đến PROMPT Z.
+Tổng số hàng = Tổng số prompt + 1.
+Tổng số cột = 2.
+Không thêm cột thứ ba.
+Không thêm hàng trống.
+Không thêm hàng tổng cộng.
+Không thêm hàng ghi chú.
+Không thêm worksheet thống kê.
+
+## PART 11 — ONE PROMPT, ONE ROW — STRICT LOCK
+Mỗi prompt chỉ được nằm trong một ô duy nhất của cột A và trên một hàng duy nhất.
+Khi chuyển prompt từ code block sang Excel:
+- Giữ nguyên toàn bộ nội dung.
+- Thay các ký tự xuống dòng bằng dấu cách.
+- Thay tab bằng dấu cách nếu có.
+- Không chứa ký tự LF hoặc CR bên trong ô.
+- Không chèn code fence.
+- Không chèn dấu ba backtick.
+- Không chèn mã ID của code block.
+- Không thêm Markdown không thuộc nội dung prompt gốc.
+- Không xóa bất kỳ lời thoại hoặc trường thông tin nào.
+Một prompt có nhiều đoạn nội dung vẫn phải được lưu trong một ô duy nhất.
+Không chia một prompt thành nhiều hàng hoặc nhiều cột.
+Không rút ngắn prompt để vừa chiều rộng hiển thị của Excel.
+Phải kiểm tra giới hạn 32.767 ký tự trên mỗi ô Excel.
+Nếu nội dung vượt giới hạn, báo cáo rõ ràng và không được âm thầm cắt mất dữ liệu.
+
+## PART 12 — EXCEL VISUAL FORMATTING
+Áp dụng định dạng thống nhất cho mọi dự án:
+Worksheet: Prompts.
+Font: Carlito hoặc Calibri tương đương.
+Font size: 11.
+Header background: #164E63.
+Header text color: #FFFFFF.
+Header font: Bold.
+Header alignment: Center.
+Column A width: 96.
+Column B width: 12.
+Header row height: 25.
+Data row height: 22.
+Column A alignment: Left.
+Column B alignment: Center.
+Column B number format: 0.
+Wrap Text: OFF.
+Merge Cells: OFF.
+Freeze Panes: A2.
+Không tự động tăng chiều cao hàng theo chiều dài prompt.
+Không AutoFit cột A theo toàn bộ nội dung.
+Không thêm biểu đồ, hình ảnh hoặc thành phần trang trí.
+Toàn bộ nội dung prompt vẫn phải được lưu đầy đủ, kể cả khi Excel chỉ hiển thị một phần nội dung trong ô.
+
+## PART 13 — CSV FILE FORMAT — EXCEL COMPATIBLE
+Tạo thêm một file CSV chứa dữ liệu tương đương hoàn toàn với file Excel.
+Cấu hình bắt buộc:
+ENCODING: UTF-8 WITH BOM.
+DELIMITER: SEMICOLON (;).
+QUOTE CHARACTER: DOUBLE QUOTE (").
+LINE TERMINATOR: CRLF.
+HEADER:
+prompt;seconds
+Sử dụng thư viện xử lý CSV chuẩn.
+Không ghép dữ liệu CSV thủ công.
+Mỗi trường chứa nội dung prompt phải được bao bằng dấu ngoặc kép theo chuẩn CSV.
+Các dấu ngoặc kép bên trong lời thoại phải được escape đúng chuẩn.
+Không làm mất dấu phẩy, dấu chấm phẩy hoặc dấu ngoặc kép thuộc nội dung prompt.
+Mỗi prompt chỉ được chiếm một dòng vật lý trong file CSV.
+Tổng số dòng vật lý = Tổng số prompt + 1.
+Không thêm dòng sep=;.
+Không thêm cột thứ ba.
+Không thêm dòng trống.
+Không sử dụng dấu phẩy làm delimiter cho phiên bản CSV tương thích Excel này.
+File Excel .xlsx là định dạng ưu tiên khi người dùng mở trực tiếp bằng Microsoft Excel, nhằm tránh lỗi gộp cột do thiết lập dấu phân cách của hệ điều hành.
+Nếu người dùng yêu cầu định dạng CSV khác để nhập vào một phần mềm cụ thể, tạo phiên bản riêng theo đúng định dạng được yêu cầu.
+
+## PART 14 — UNIVERSAL FILE NAMING
+Tự động sử dụng mã của dự án hiện tại.
+Tên file Excel:
+[PROJECT_CODE]*Flow*[A]-[Z]\_2columns.xlsx
+Tên file CSV:
+[PROJECT_CODE]*Flow*[A]-[Z]\_2columns_Excel.csv
+Tên video:
+Ưu tiên sử dụng quy tắc đặt tên video đã có trong dự án.
+Nếu chưa có quy tắc, sử dụng:
+[PROJECT_CODE]\_P[NUMBER_4_DIGITS].mp4
+Số thứ tự video có tối thiểu bốn chữ số và không bị cắt nếu vượt quá bốn chữ số.
+Không sử dụng tên hoặc mã của dự án phim khác.
+Không tự ý thay đổi tên video trong prompt đã hoàn thành.
+
+## PART 15 — CHARACTER FREQUENCY ANALYSIS
+Sau khi hoàn thành toàn bộ prompt, tự động phân tích tần suất xuất hiện nhân vật dựa trên nội dung thực tế đã xuất.
+Không sử dụng số liệu ước tính.
+Đối với từng nhân vật, thống kê:
+- Tên đầy đủ.
+- Mã nhân vật, nếu có.
+- Số prompt xuất hiện trực tiếp.
+- Số prompt chỉ có giọng nói.
+- Số prompt xuất hiện qua ảnh chụp hoặc tư liệu, nếu có.
+- Tỷ lệ xuất hiện trực tiếp.
+- Danh sách số prompt xuất hiện trực tiếp.
+Công thức:
+DIRECT APPEARANCE FREQUENCY (%) = DIRECT APPEARANCE COUNT / TOTAL PROMPTS × 100.
+Mỗi nhân vật chỉ được tính tối đa một lần trong một prompt cho mỗi loại xuất hiện.
+Không tính nhân vật chỉ được nhắc tên trong lời thoại.
+Không tính nhân vật được nhắc đến trong CONTINUITY LOCK với yêu cầu không xuất hiện.
+Không tính PHONE VOICE ONLY là xuất hiện trực tiếp.
+Không đếm trùng nhân vật vì có nhiều lượt thoại.
+Không đếm trùng nhân vật vì có nhiều góc máy hoặc hình phản chiếu.
+Phải đối chiếu cả trường CHARACTERS IN THIS PROMPT và CAMERA &amp; ACTION khi trạng thái xuất hiện chưa rõ ràng.
+Sắp xếp nhân vật theo tần suất xuất hiện trực tiếp từ cao xuống thấp.
+Xác định:
+- Nhân vật xuất hiện nhiều nhất.
+- Nhân vật xuất hiện ít nhất.
+- Nhân vật mới cần ảnh tham chiếu.
+- Nhân vật chỉ có giọng nói.
+- Nhân vật chính không xuất hiện trong phạm vi yêu cầu.
+Nếu một nhân vật có trạng thái xuất hiện không thể xác định chắc chắn, đánh dấu chưa xác minh thay vì tự đoán.
+Bảng thống kê chỉ được trình bày trong câu trả lời, không thêm vào file Excel hoặc CSV.
+
+## PART 16 — MANDATORY QUALITY CONTROL
+Bắt buộc kiểm tra trước khi cung cấp file:
+QC-01: Đúng dự án.
+QC-02: Đúng phạm vi A–Z.
+QC-03: Đủ số lượng prompt.
+QC-04: Không thiếu số thứ tự.
+QC-05: Không trùng số thứ tự.
+QC-06: Đúng thứ tự tăng dần.
+QC-07: Đúng tên file video.
+QC-08: Đầy đủ nội dung từng prompt.
+QC-09: Không mất nội dung prompt gốc.
+QC-10: Excel có đúng một worksheet.
+QC-11: Excel có đúng hai cột.
+QC-12: Header chính xác là prompt và seconds.
+QC-13: Mỗi prompt nằm trong một ô duy nhất.
+QC-14: Không chứa ký tự xuống dòng bên trong ô.
+QC-15: Cột seconds chứa số nguyên.
+QC-16: Thời lượng nội dung khớp cột seconds.
+QC-17: Không vượt giới hạn ký tự của Excel.
+QC-18: Không có hàng hoặc cột dư thừa.
+QC-19: CSV sử dụng UTF-8 BOM.
+QC-20: CSV sử dụng dấu chấm phẩy.
+QC-21: CSV escape dấu ngoặc kép đúng chuẩn.
+QC-22: CSV có đúng số dòng vật lý.
+QC-23: Dữ liệu Excel và CSV tương đương tuyệt đối.
+QC-24: Tổng thời lượng được tính chính xác.
+QC-25: Tần suất nhân vật được tính từ dữ liệu thực tế.
+QC-26: Kiểm tra nhân vật voice-only.
+QC-27: Kiểm tra continuity.
+QC-28: Kiểm tra nhân diện và wardrobe.
+QC-29: Kiểm tra dialogue anchor và số từ thoại.
+QC-30: Kiểm tra không thay đổi nội dung canonical đã LOCKED.
+Sau khi tạo file, bắt buộc sử dụng công cụ xử lý dữ liệu để mở và đọc lại file Excel và CSV.
+Kiểm tra dữ liệu sau khi lưu, không chỉ kiểm tra dữ liệu trước khi xuất.
+Nếu phát hiện lỗi định dạng, sửa trước khi cung cấp file.
+Nếu phát hiện vấn đề nội dung không được phép tự ý sửa, báo cáo rõ ràng.
+Không tuyên bố đã kiểm tra những nội dung chưa thực sự được kiểm tra.
+
+## PART 17 — FINAL DELIVERY FORMAT
+Chỉ cung cấp kết quả sau khi file đã được tạo thực sự.
+Trình bày theo cấu trúc sau:
+
+### 1. DOWNLOAD FILES
+- Link tải file Excel .xlsx.
+- Link tải file CSV .csv.
+
+### 2. PRODUCTION SUMMARY
+- Tên dự án.
+- Phạm vi prompt.
+- Tổng số prompt.
+- Số lượng cột.
+- Tổng thời lượng tính bằng giây.
+- Tổng thời lượng quy đổi thành phút và giây.
+- Tổng số từ thoại.
+- Số lượng prompt theo từng mức thời lượng.
+- Các cảnh được triển khai.
+- Timeline hiện tại.
+
+### 3. CHARACTER FREQUENCY
+Bảng gồm:
+Character | Direct Appearance | Voice Only | Frequency (%) | Prompt Numbers.
+Sắp xếp từ tần suất xuất hiện cao nhất xuống thấp nhất.
+
+### 4. REFERENCE IMAGE REQUIREMENTS
+Xác định nhân vật cần sử dụng ảnh tham chiếu, nhân vật mới và nhân vật không cần sử dụng ảnh trong đợt hiện tại.
+
+### 5. CONTINUITY &amp; QUALITY REPORT
+Báo cáo những vấn đề thực sự phát hiện được.
+Nêu rõ các thông tin chưa xác minh, nếu có.
+Xác định prompt tiếp theo cần triển khai nếu đây là một phần của quá trình sản xuất phim.
+Không lặp lại toàn bộ nội dung prompt trong cuộc trò chuyện, trừ khi người dùng yêu cầu.
+Không sử dụng bảng Markdown thay cho file Excel thực tế.
+Không cung cấp liên kết đến file chưa được tạo hoặc chưa xác minh tồn tại.
+
+## FINAL EXECUTION LOCK
+Thực hiện trực tiếp phạm vi PROMPT A–Z đã được khai báo tại PART 01.
+Tự động thích ứng với dự án, kịch bản, cấu trúc prompt, quy định thời lượng và Production Bible tương ứng.
+Không phụ thuộc vào tên phim cụ thể.
+Không phụ thuộc vào số lượng prompt cố định.
+Không tự ý thay đổi các nội dung đã được LOCKED.
+Bắt buộc tạo file Excel và CSV đúng hai cột:
+prompt | seconds
+Mỗi prompt một ô, một hàng, đầy đủ nội dung.
+Hoàn thành việc kiểm tra dữ liệu và thống kê nhân vật trước khi bàn giao.
+MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
+</pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)" disabled>Đang tải...</button>
+          </div>
+        </article>
       </div>
     </div>
   </div>
@@ -1661,6 +2101,53 @@ Chỉ kết luận dựa trên bằng chứng thực tế.</pre></div>
       });
     }
 
+    async function loadExcelPrompt() {
+      const promptEl = document.getElementById('cmd11');
+      const copyButton = promptEl.closest('.cmd-box').querySelector('.btn-copy');
+      const start = document.getElementById('excelA');
+      const end = document.getElementById('excelZ');
+      const count = document.getElementById('excelCount');
+      const startPattern = /(START PROMPT:\s*A\s*=\s*)\d+/;
+      const endPattern = /(END PROMPT:\s*Z\s*=\s*)\d+/;
+      let template = promptEl.textContent;
+
+      function renderPrompt() {
+        const a = start.valueAsNumber;
+        const z = end.valueAsNumber;
+        const valid = Number.isSafeInteger(a) && Number.isSafeInteger(z) && a >= 1 && z >= 1;
+        copyButton.disabled = !valid || z < a;
+        count.textContent = !valid ? 'Nhập hai số nguyên dương'
+          : z < a ? 'Z phải lớn hơn hoặc bằng A'
+          : (z - a + 1).toLocaleString('vi-VN') + ' prompt';
+        promptEl.textContent = copyButton.disabled ? '' : template
+          .replace(startPattern, (_, prefix) => prefix + a)
+          .replace(endPattern, (_, prefix) => prefix + z);
+      }
+
+      try {
+        if (location.protocol === 'file:') return;
+        const response = await fetch('./master_prompt.txt');
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const prompt = await response.text();
+        if (!startPattern.test(prompt) || !endPattern.test(prompt)) {
+          throw new Error('Thiếu phạm vi A hoặc Z trong master_prompt.txt');
+        }
+
+        template = prompt;
+      } catch (error) {
+        console.warn(error);
+        showToast('Không tải được master_prompt.txt. Đang dùng bản lưu trong trang.');
+      } finally {
+        copyButton.textContent = 'Copy';
+        start.addEventListener('input', renderPrompt);
+        end.addEventListener('input', renderPrompt);
+        renderPrompt();
+      }
+    }
+
     function resetRange() {
       startEl.value = 1;
       endEl.value = 1400;
@@ -1714,6 +2201,7 @@ Chỉ kết luận dựa trên bằng chứng thực tế.</pre></div>
     applyTheme(localStorage.getItem('ps_mp4_theme') || 'dark');
     updateCommands();
     updateDeleteCommand();
+    loadExcelPrompt();
   </script>
 </body>
 </html>
