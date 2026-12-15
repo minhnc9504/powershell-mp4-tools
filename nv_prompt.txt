@@ -1,7 +1,7 @@
-tạo cho tôi hình ảnh nhân vật tham chiếu,&#x20;
+tạo cho tôi hình ảnh nhân vật tham chiếu,
 
 - **Bên trái:** Toàn thân từ cổ xuống chân, không hiển thị đầu và khuôn mặt, thể hiện đầy đủ trang phục, vóc dáng và giày.
 - **Ở giữa:** Chân dung chính diện, nhìn thẳng vào camera.
 - **Bên phải:** Chân dung nghiêng 90 độ, hướng mặt sang phải.
 
-&#x20;Lưu ý, không tạo giống người nối tiếng,  tạo giống những gì mà bạn mô tả đã khóa để viết prompt ,thêm  tên nhân vật vào ảnh, chữ nhỏ góc dưới bên phải. nền ảnh màu xám\
+Lưu ý, không tạo giống người nối tiếng,  tạo giống những gì mà bạn mô tả đã khóa để viết prompt ,thêm  tên nhân vật vào ảnh, chữ nhỏ góc dưới bên phải. nền ảnh màu xám

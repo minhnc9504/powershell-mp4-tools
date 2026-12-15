@@ -23,7 +23,7 @@
     * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
     [hidden] { display:none!important }
     body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.55 "Segoe UI",system-ui,sans-serif; padding-left:var(--rail) }
-    button,input { font:inherit; color:inherit; border:1px solid var(--line); background:var(--well); border-radius:7px; padding:7px 11px; min-width:0 }
+    button,input,textarea { font:inherit; color:inherit; border:1px solid var(--line); background:var(--well); border-radius:7px; padding:7px 11px; min-width:0 }
     button,summary { cursor:pointer }
     button { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:transparent; color:var(--soft); font-size:13px; font-weight:500; transition:background .15s,color .15s }
     button:hover,summary:hover { color:var(--ink); background:var(--hover) }
@@ -55,8 +55,15 @@
     .range-field { gap:8px }
     .range-inputs,.del-bar { color:var(--soft); font-size:13px }
     input[type=number] { width:92px; color:var(--ink); font-weight:600 }
-    .del-input { flex:1; min-width:120px; color:var(--ink) }
+    .del-input { flex:1; min-width:120px; color:var(--ink); resize:vertical; min-height:38px }
     .summary-pill,.del-count { color:var(--cyan); font-weight:600 }
+    .quick-tabs,.presets { display:flex; flex-wrap:wrap; gap:5px }
+    .quick-tabs { margin-bottom:18px; border-bottom:1px solid var(--line) }
+    .quick-tabs button { border:0; border-bottom:2px solid transparent; border-radius:6px 6px 0 0; padding:8px 10px }
+    .quick-tabs [aria-pressed=true] { color:var(--cyan); border-color:currentColor }
+    .presets button { padding:5px 9px; font-size:12px; font-variant-numeric:tabular-nums }
+    .presets [aria-pressed=true] { color:var(--cyan); background:var(--tint); border-color:var(--cyan) }
+    @media(max-width:480px) { .quick-tabs button { padding:8px 4px; font-size:12px } }
     .group-title { margin:27px 0 11px; color:var(--soft); font-weight:600; font-size:13px; display:flex; gap:9px; align-items:center }
     .stack { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) }
     .card { background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:16px 18px; scroll-margin-top:90px }
@@ -82,12 +89,15 @@
     .btn-copy:hover { background:#7665e6; color:white }
     .btn-copy.copied { background:#207553 }
     .folded>:not(.card-head) { display:none }
+    :is(#tool10,#tool11).folded>.card-desc { display:block }
+    #tool11.folded>.excel-range { display:flex }
     .folded .chevron { transform:rotate(-90deg) }
     dialog { padding:0; background:var(--panel); border:0; border-radius:13px; margin:auto; width:min(1100px,94vw); max-height:90dvh; overflow:auto; color:var(--ink) }
     dialog::backdrop { background:#05050ac9 }
     dialog .cmd-scroll { max-height:60dvh }
     .toast,#up { position:fixed; bottom:22px; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 5px 20px #0002; z-index:6 }
-    #up { right:24px }
+    #up { right:24px; width:40px; height:40px; color:var(--cyan) }
+    #up:hover { background:var(--tint); border-color:var(--cyan) }
     .toast { left:50%; transform:translateX(-50%); padding:10px 16px; opacity:0; pointer-events:none }
     .toast.show { opacity:1 }
     .site-footer,#empty { text-align:center; color:var(--soft); padding:30px 0; font-size:13px }
@@ -143,11 +153,16 @@
     </button>
   </header>
   <dialog id="reader"></dialog>
-  <button id="up" data-icon="up" hidden aria-label="Về đầu trang"></button>
+  <button id="up" data-icon="up" hidden title="Về đầu trang" aria-label="Về đầu trang"></button>
   <div class="wrap">
     <div class="heading">
       <h1 id="heading">Tất cả công cụ</h1>
       <button id="foldAll">Thu gọn tất cả</button>
+    </div>
+    <div class="quick-tabs" role="group" aria-label="Lọc nhanh">
+      <button type="button" data-tab="all">Tất cả</button>
+      <button type="button" data-tab="powershell">Công cụ PowerShell</button>
+      <button type="button" data-tab="ai">AI Prompts</button>
     </div>
     <details class="guide">
       <summary>Mở PowerShell nhanh tại thư mục chứa video</summary>
@@ -170,10 +185,48 @@
         </div>
         <span class="summary-pill" id="rangeSummary">900 file (1 – 900)</span>
       </div>
-      <button type="button" class="btn-reset" onclick="resetRange()">Mặc định 1–900</button>
+      <div class="presets" role="group" aria-label="Chọn nhanh dải số">
+        <button type="button" data-range="1,100">1–100</button>
+        <button type="button" data-range="101,200">101–200</button>
+        <button type="button" data-range="201,300">201–300</button>
+        <button type="button" data-range="1,900" title="Dải số mặc định">1–900</button>
+      </div>
     </section>
 
     <p id="empty" hidden></p>
+
+    <div class="group-block" data-group="check">
+      <div class="group-title">Tổng quan thư mục</div>
+      <div class="stack">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">0. Kiểm tra tổng quát thư mục video</h2>
+            <span class="badge badge-info">Chỉ kiểm tra</span>
+          </div>
+          <p class="card-desc">Đếm file MP4 đã có và còn thiếu, liệt kê số thiếu và các file dưới 100 KB cần kiểm tra trong dải đã chọn.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll"><pre id="cmd0">&amp; {
+    $range = 1..900
+    $files = @{}
+    Get-ChildItem -File -Force -Filter '*.mp4' -ErrorAction Stop | ForEach-Object { $files[$_.Name] = $_.Length }
+    $missing = @()
+    $small = @()
+    foreach ($n in $range) {
+        $id = "{0:D3}" -f $n
+        $name = "$id.mp4"
+        if (!$files.ContainsKey($name)) { $missing += $id }
+        elseif ($files[$name] -lt 100KB) { $small += $name }
+    }
+    "Đã có: $($range.Count - $missing.Count)"
+    "Còn thiếu: $($missing.Count)"
+    "Số thiếu: $(if ($missing.Count) { $missing -join ', ' } else { 'Không có' })"
+    "File dưới 100 KB: $(if ($small.Count) { $small -join ', ' } else { 'Không có' })"
+}</pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+      </div>
+    </div>
 
     <div class="group-block" data-group="rename">
       <div class="group-title">Đổi tên &amp; dọn dẹp</div>
@@ -212,7 +265,7 @@
           </div>
           <p class="card-desc">Tạo file <code class="inline">thieu.txt</code> ngay trong thư mục hiện tại.</p>
           <div class="cmd-box">
-            <div class="cmd-scroll"><pre id="cmd3a"></pre></div>
+            <div class="cmd-scroll"><pre id="cmd3a">1..900 | ForEach-Object { "{0:D3}" -f $_ } | Where-Object { !(Test-Path "$_.mp4") } | Out-File thieu.txt</pre></div>
             <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
@@ -223,7 +276,7 @@
           </div>
           <p class="card-desc">In trực tiếp các số đang thiếu ra cửa sổ PowerShell.</p>
           <div class="cmd-box">
-            <div class="cmd-scroll"><pre id="cmd3b"></pre></div>
+            <div class="cmd-scroll"><pre id="cmd3b">(1..900 | ForEach-Object { "{0:D3}" -f $_ } | Where-Object { !(Test-Path "$_.mp4") }) -join ", "</pre></div>
             <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
@@ -234,7 +287,7 @@
           </div>
           <p class="card-desc">Đếm số file chuẩn đã tồn tại trong dải số đã chọn.</p>
           <div class="cmd-box">
-            <div class="cmd-scroll"><pre id="cmd5a"></pre></div>
+            <div class="cmd-scroll"><pre id="cmd5a">(1..900 | ForEach-Object { "{0:D3}" -f $_ } | Where-Object { Test-Path "$_.mp4" }).Count</pre></div>
             <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
@@ -245,7 +298,7 @@
           </div>
           <p class="card-desc">Đếm tổng số file còn thiếu trong dải số đã chọn.</p>
           <div class="cmd-box">
-            <div class="cmd-scroll"><pre id="cmd5b"></pre></div>
+            <div class="cmd-scroll"><pre id="cmd5b">(1..900 | ForEach-Object { "{0:D3}" -f $_ } | Where-Object { !(Test-Path "$_.mp4") }).Count</pre></div>
             <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
@@ -262,7 +315,8 @@
           </div>
           <p class="card-desc">Lọc file nằm ngoài dải chuẩn, file chưa đổi tên hoặc file khác.</p>
           <div class="cmd-box">
-            <div class="cmd-scroll"><pre id="cmd4"></pre></div>
+            <div class="cmd-scroll"><pre id="cmd4">$chuan = 1..900 | ForEach-Object { "{0:D3}.mp4" -f $_ }
+Get-ChildItem -File | Where-Object { $chuan -notcontains $_.Name } | Select-Object Name</pre></div>
             <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
@@ -310,21 +364,22 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
             <h2 class="card-title">8. Xóa hàng loạt file theo danh sách số nhập vào</h2>
             <span class="badge badge-danger">Xóa vĩnh viễn</span>
           </div>
-          <p class="card-desc">Nhập các số thứ tự file cần xóa cách nhau bằng dấu <code class="inline">,</code> để tự động tạo câu lệnh xóa tương ứng.</p>
+          <p class="card-desc">Nhập số file cần xóa, cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng. Lệnh sẽ loại số trùng và sắp xếp tăng dần.</p>
           <div class="del-bar">
             <label for="deleteList">Danh sách số</label>
-            <input
-              type="text"
-              id="deleteList"
-              class="del-input"
-              value="101, 105, 200"
-              placeholder="Ví dụ: 101, 105, 200"
-              oninput="updateDeleteCommand()"
-            />
+            <textarea id="deleteList" class="del-input" rows="2" spellcheck="false"
+              placeholder="Ví dụ: 5, 19, 101" oninput="updateDeleteCommand()">101, 105, 200</textarea>
             <span class="del-count" id="deleteCount">3 file</span>
           </div>
           <div class="cmd-box">
-            <div class="cmd-scroll"><pre id="cmd8"></pre></div>
+            <div class="cmd-scroll"><pre id="cmd8">@("101", "105", "200") | ForEach-Object {
+    if (Test-Path "$_.mp4") {
+        Remove-Item "$_.mp4" -Force
+        Write-Host "Da xoa: $_.mp4" -ForegroundColor Green
+    } else {
+        Write-Host "Khong tim thay: $_.mp4" -ForegroundColor Yellow
+    }
+}</pre></div>
             <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
@@ -1110,7 +1165,7 @@ Mỗi prompt một ô, một hàng, đầy đủ nội dung.
 Hoàn thành việc kiểm tra dữ liệu và thống kê nhân vật trước khi bàn giao.
 MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
 </pre></div>
-            <button type="button" class="btn-copy" onclick="copyCommand(this)" disabled>Đang tải...</button>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
 
@@ -1121,14 +1176,14 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
           </div>
           <p class="card-desc">Sao chép prompt tạo ảnh nhân vật. <a href="./nv_prompt.txt" target="_blank" rel="noopener noreferrer">Mở file nv_prompt.txt</a></p>
           <div class="cmd-box">
-            <div class="cmd-scroll" tabindex="0" aria-label="Nội dung prompt tạo ảnh nhân vật"><pre id="cmd12">tạo cho tôi hình ảnh nhân vật tham chiếu,&amp;#x20;
+            <div class="cmd-scroll" tabindex="0" aria-label="Nội dung prompt tạo ảnh nhân vật"><pre id="cmd12">tạo cho tôi hình ảnh nhân vật tham chiếu,
 
 - **Bên trái:** Toàn thân từ cổ xuống chân, không hiển thị đầu và khuôn mặt, thể hiện đầy đủ trang phục, vóc dáng và giày.
 - **Ở giữa:** Chân dung chính diện, nhìn thẳng vào camera.
 - **Bên phải:** Chân dung nghiêng 90 độ, hướng mặt sang phải.
 
-&amp;#x20;Lưu ý, không tạo giống người nối tiếng,  tạo giống những gì mà bạn mô tả đã khóa để viết prompt ,thêm  tên nhân vật vào ảnh, chữ nhỏ góc dưới bên phải. nền ảnh màu xám\</pre></div>
-            <button type="button" class="btn-copy" onclick="copyCommand(this)" disabled>Copy</button>
+Lưu ý, không tạo giống người nối tiếng,  tạo giống những gì mà bạn mô tả đã khóa để viết prompt ,thêm  tên nhân vật vào ảnh, chữ nhỏ góc dưới bên phải. nền ảnh màu xám</pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
       </div>
@@ -1155,10 +1210,23 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
     const toastEl = document.getElementById('toast');
     let toastTimer;
 
+    // Trình duyệt có thể chặn localStorage khi mở file trực tiếp.
+    const sessionPrefs = new Map();
+    const prefs = {
+      getItem(key) {
+        if (sessionPrefs.has(key)) return sessionPrefs.get(key);
+        try { return window.localStorage.getItem(key); } catch { return null; }
+      },
+      setItem(key, value) {
+        sessionPrefs.set(key, String(value));
+        try { window.localStorage.setItem(key, value); } catch { /* Chỉ lưu trong phiên. */ }
+      }
+    };
+
     function applyTheme(theme) {
       const nextTheme = theme === 'light' ? 'light' : 'dark';
       htmlEl.setAttribute('data-theme', nextTheme);
-      localStorage.setItem('ps_mp4_theme', nextTheme);
+      prefs.setItem('ps_mp4_theme', nextTheme);
 
       if (nextTheme === 'light') {
         themeIconEl.textContent = '☾';
@@ -1174,19 +1242,35 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       applyTheme(current === 'dark' ? 'light' : 'dark');
     }
 
-    const savedStart = localStorage.getItem('ps_mp4_start');
-    const savedEnd = localStorage.getItem('ps_mp4_end');
+    const savedStart = prefs.getItem('ps_mp4_start');
+    const savedEnd = prefs.getItem('ps_mp4_end');
+    const savedList = prefs.getItem('ps_mp4_delete_list');
+    if (savedList !== null) deleteListEl.value = savedList;
     if (savedStart) startEl.value = savedStart;
-    const oldDefault = savedStart === '1' && savedEnd === '1400' && !localStorage.getItem('mp4_range_v2');
+    const oldDefault = savedStart === '1' && savedEnd === '1400' && !prefs.getItem('mp4_range_v2');
     if (savedEnd && !oldDefault) endEl.value = savedEnd;
-    localStorage.setItem('mp4_range_v2', '1');
+    prefs.setItem('mp4_range_v2', '1');
+
+    const overview = document.getElementById('cmd0');
+    const overviewTemplate = overview.textContent;
+    const presets = document.querySelectorAll('[data-range]');
+    presets.forEach(button => {
+      button.onclick = () => {
+        [startEl.value, endEl.value] = button.dataset.range.split(',');
+        updateCommands();
+      };
+    });
 
     function updateCommands() {
       const start = parseInt(startEl.value, 10) || 1;
       const end = parseInt(endEl.value, 10) || Number(endEl.defaultValue);
 
-      localStorage.setItem('ps_mp4_start', start);
-      localStorage.setItem('ps_mp4_end', end);
+      prefs.setItem('ps_mp4_start', start);
+      prefs.setItem('ps_mp4_end', end);
+      presets.forEach(button => button.setAttribute('aria-pressed', button.dataset.range === `${start},${end}`));
+      overview.textContent = end >= start && start > 0
+        ? overviewTemplate.replace('1..900', `${start}..${end}`)
+        : '# Kiểm tra lại dải số trước khi chạy.';
 
       if (end >= start) {
         const total = end - start + 1;
@@ -1200,7 +1284,7 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       const numbers = `${start}..${end} | ForEach-Object { "{0:D3}" -f $_ }`;
       const missing = `${numbers} | Where-Object { !(Test-Path "$_.mp4") }`;
       document.getElementById('cmd3a').textContent = `${missing} | Out-File thieu.txt`;
-      document.getElementById('cmd3b').textContent = missing;
+      document.getElementById('cmd3b').textContent = `(${missing}) -join ", "`;
 
       document.getElementById('cmd4').textContent =
         `$chuan = ${start}..${end} | ForEach-Object { "{0:D3}.mp4" -f $_ }\nGet-ChildItem -File | Where-Object { $chuan -notcontains $_.Name } | Select-Object Name`;
@@ -1210,22 +1294,34 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
 
       document.getElementById('cmd5b').textContent =
         `(${missing}).Count`;
+      updateDeleteCommand();
     }
 
     function updateDeleteCommand() {
       const raw = deleteListEl.value || '';
-      const values = raw.split(',').map(s => s.trim()).filter(Boolean);
+      prefs.setItem('ps_mp4_delete_list', raw);
+      const values = raw.split(/[,\s]+/).filter(Boolean);
       if (values.some(s => !/^\d+$/.test(s))) {
         deleteCountEl.textContent = 'Danh sách không hợp lệ';
-        cmd8El.textContent = '# Chỉ nhập số nguyên cách nhau bằng dấu phẩy.';
+        cmd8El.textContent = '# Chỉ nhập số nguyên, cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng.';
         return;
       }
-      const items = [...new Set(values.map(s => s.padStart(3, '0')))];
+      const start = startEl.valueAsNumber;
+      const end = endEl.valueAsNumber;
+      const validRange = Number.isSafeInteger(start) && Number.isSafeInteger(end) && start >= 1 && end >= start;
+      const items = [...new Set(values.map(Number))]
+        .filter(n => validRange && n >= start && n <= end)
+        .sort((a, b) => a - b)
+        .map(n => String(n).padStart(3, '0'));
 
-      deleteCountEl.textContent = `${items.length} file`;
+      const skipped = values.some(s => Number(s) < start || Number(s) > end);
+      deleteCountEl.textContent = !validRange ? 'Kiểm tra lại khoảng số'
+        : `${items.length} file` + (skipped ? ' · Bỏ qua số ngoài phạm vi' : '');
 
       if (items.length === 0) {
-        cmd8El.textContent = `# Nhap cac so cach nhau boi dau phay (vi du: 101, 105, 200)`;
+        cmd8El.textContent = !validRange ? '# Kiểm tra lại khoảng số.'
+          : values.length ? '# Không có số nào trong phạm vi đã chọn.'
+          : '# Nhập danh sách số cần xóa (ví dụ 5, 19, 101).';
         return;
       }
 
@@ -1265,13 +1361,13 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
     const byId = id => document.getElementById(id);
     const groups = [...document.querySelectorAll('.group-block')];
     const cards = [...document.querySelectorAll('.card')];
-    const favorites = new Set((localStorage.getItem('mp4_favorites') || '').split(',').filter(Boolean));
+    const favorites = new Set((prefs.getItem('mp4_favorites') || '').split(',').filter(Boolean));
     const search = byId('search');
     const modal = byId('reader');
     const labels = {all:'Tất cả công cụ',star:'Yêu thích',rename:'Đổi tên & Dọn dẹp',check:'Kiểm tra & Đếm',extra:'File thừa & Lỗi',tools:'Tiện ích bổ sung',ai:'AI Prompt'};
     let filter = 'all';
     const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
-    const remember = card => localStorage.setItem('mp4_last',card.id);
+    const remember = card => prefs.setItem('mp4_last',card.id);
     document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
     for (const [key,label] of Object.entries(labels)) {
       if (key === 'rename') byId('nav').insertAdjacentHTML('beforeend','<p>DANH MỤC</p>');
@@ -1280,18 +1376,26 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       button.setAttribute('aria-label',label);
       button.dataset.filter = key;
       button.innerHTML = icon(key)+'<span>'+label+'</span><small></small>';
-      button.onclick = () => {
-        filter = key;
-        search.value = '';
-        document.body.classList.remove('drawer');
-        refresh();
-        window.scrollTo(0,0);
-      };
+      button.onclick = () => selectFilter(key);
       byId('nav').append(button);
+    }
+    const tabs = document.querySelectorAll('[data-tab]');
+    tabs.forEach(tab => tab.onclick = () => selectFilter(tab.dataset.tab));
+    function selectFilter(key) {
+      filter = key;
+      search.value = '';
+      document.body.classList.remove('drawer');
+      refresh();
+      window.scrollTo(0,0);
     }
     function refresh() {
       const q = normalize(search.value.trim());
-      const matches = (card,key) => key==='all' || (key==='star' ? favorites.has(card.id) : card.dataset.group===key);
+      const matches = (card,key) => {
+        if (key === 'powershell') return card.dataset.group !== 'ai';
+        if (key === 'star') return favorites.has(card.id);
+        return key === 'all' || card.dataset.group === key;
+      };
+      tabs.forEach(tab => tab.setAttribute('aria-pressed', !q && tab.dataset.tab === filter));
       document.querySelectorAll('[data-filter]').forEach(btn => {
         const key = btn.dataset.filter;
         btn.classList.toggle('active',key===filter);
@@ -1306,10 +1410,10 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       }
       updateFoldLabel();
       groups.forEach(g => g.hidden = !g.querySelector('.card:not([hidden])'));
-      byId('heading').textContent = q ? 'Kết quả tìm kiếm' : labels[filter];
+      byId('heading').textContent = q ? 'Kết quả tìm kiếm' : filter === 'powershell' ? 'Công cụ PowerShell' : labels[filter];
       byId('empty').hidden = cards.some(c=>!c.hidden);
       byId('empty').textContent = q ? 'Không tìm thấy công cụ phù hợp.' : 'Bấm ngôi sao trên thẻ để thêm vào Yêu thích.';
-      document.querySelector('.toolbar').hidden = !cards.some(c=>!c.hidden && /^tool[345]/.test(c.id));
+      document.querySelector('.toolbar').hidden = !cards.some(c=>!c.hidden && /^tool[03458]/.test(c.id));
       document.querySelector('.guide').hidden = !!q || filter==='ai';
     }
     function updateFoldLabel() {
@@ -1347,7 +1451,7 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
         if (favorites.has(card.id)) favorites.delete(card.id);
         else favorites.add(card.id);
         star.setAttribute('aria-pressed',favorites.has(card.id));
-        localStorage.setItem('mp4_favorites',[...favorites].join(','));
+        prefs.setItem('mp4_favorites',[...favorites].join(','));
         if (!modal.open) refresh();
       });
       star.setAttribute('aria-pressed',favorites.has(card.id));
@@ -1386,7 +1490,7 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       const copy = card.querySelector('.btn-copy');
       actions.append(copy);
       copy.addEventListener('click',()=>remember(card));
-      fold(card,false);
+      fold(card,number === '10' || number === '11');
     }
     groups.forEach(g=>g.querySelector('.group-title').insertAdjacentHTML('afterbegin',icon(g.dataset.group)));
     search.oninput = ()=>{refresh();window.scrollTo(0,0)};
@@ -1411,10 +1515,17 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       cards.filter(c=>!c.hidden).forEach(c=>fold(c,closed));
       byId('foldAll').textContent = closed?'Mở tất cả':'Thu gọn tất cả';
     };
-    byId('up').onclick = ()=>window.scrollTo(0,0);
-    window.addEventListener('scroll',()=>byId('up').hidden=window.scrollY<420);
+    const upButton = byId('up');
+    upButton.onclick = () => window.scrollTo({
+      top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
+    function updateUpButton() {
+      upButton.hidden = window.scrollY < 240;
+    }
+    window.addEventListener('scroll', updateUpButton, { passive: true });
+    updateUpButton();
     byId('recent').onclick = ()=>{
-      const card = byId(localStorage.getItem('mp4_last'));
+      const card = byId(prefs.getItem('mp4_last'));
       if (!card) return showToast('Bạn chưa sử dụng công cụ nào.');
       filter=card.dataset.group;
       search.value='';
@@ -1433,8 +1544,8 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       const start = document.getElementById('excelA');
       const end = document.getElementById('excelZ');
       const count = document.getElementById('excelCount');
-      start.value = localStorage.getItem('excelA') || start.value;
-      end.value = localStorage.getItem('excelZ') || end.value;
+      start.value = prefs.getItem('excelA') || start.value;
+      end.value = prefs.getItem('excelZ') || end.value;
       const startPattern = /(START PROMPT:\s*A\s*=\s*)\d+/;
       const endPattern = /(END PROMPT:\s*Z\s*=\s*)\d+/;
       let template = promptEl.textContent;
@@ -1445,8 +1556,8 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
         const valid = Number.isSafeInteger(a) && Number.isSafeInteger(z) && a >= 1 && z >= 1;
         copyButton.disabled = !valid || z < a;
         if (!copyButton.disabled) {
-          localStorage.setItem('excelA',a);
-          localStorage.setItem('excelZ',z);
+          prefs.setItem('excelA',a);
+          prefs.setItem('excelZ',z);
         }
         count.textContent = !valid ? 'Nhập hai số nguyên dương'
           : z < a ? 'Z phải lớn hơn hoặc bằng A'
@@ -1456,8 +1567,11 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
           .replace(endPattern, (_, prefix) => prefix + z);
       }
 
+      start.addEventListener('input', renderPrompt);
+      end.addEventListener('input', renderPrompt);
+      renderPrompt();
+      if (location.protocol === 'file:') return;
       try {
-        if (location.protocol === 'file:') return;
         const response = await fetch('./master_prompt.txt');
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
@@ -1468,15 +1582,11 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
           throw new Error('Thiếu phạm vi A hoặc Z trong master_prompt.txt');
         }
 
-        template = prompt;
+        template = prompt.replace(/\r\n?/g, '\n');
+        renderPrompt();
       } catch (error) {
         console.warn(error);
         showToast('Không tải được master_prompt.txt. Đang dùng bản lưu trong trang.');
-      } finally {
-        copyButton.textContent = 'Copy';
-        start.addEventListener('input', renderPrompt);
-        end.addEventListener('input', renderPrompt);
-        renderPrompt();
       }
     }
 
@@ -1494,14 +1604,9 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
           showToast('Không tải được nv_prompt.txt');
         }
       }
-      preview.textContent = text.replaceAll('&#x20;', ' ');
+      preview.textContent = text.replace(/\r\n?/g, '\n').replace(/(?:&amp;|&)#(?:x20|32);/gi, ' ')
+        .replace(/[ \t]+$/gm, '').replace(/^ +/gm, '').replace(/\\\s*$/, '').trim();
       copy.disabled = !preview.textContent.trim();
-    }
-
-    function resetRange() {
-      startEl.value = 1;
-      endEl.value = endEl.defaultValue;
-      updateCommands();
     }
 
     function showToast(msg) {
@@ -1548,9 +1653,8 @@ MASTER PROMPT — UNIVERSAL EXCEL &amp; CSV EXPORT V2.0 — END.
       }
     }
 
-    applyTheme(localStorage.getItem('ps_mp4_theme') || 'dark');
+    applyTheme(prefs.getItem('ps_mp4_theme') || 'dark');
     updateCommands();
-    updateDeleteCommand();
     loadExcelPrompt();
     loadCharacterPrompt();
   </script>
