@@ -1,0 +1,1 @@
+Xuất mỗi PROMPT trong một Code Block riêng biệt, sử dụng định dạng text (plain text).

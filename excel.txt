@@ -1,0 +1,142 @@
+MASTER PROMPT — UNIVERSAL EXCEL & CSV EXPORT V2.1
+
+
+YÊU CẦU BẮT BUỘC (ƯU TIÊN CAO NHẤT)
+
+1. BẮT BUỘC GIỮ XUỐNG DÒNG & KHOẢNG TRỐNG: Bên trong Cột 1 (prompt), giữ nguyên toàn bộ các ký tự xuống dòng (\n) và dòng trống phân tách giữa các mục (PROMPT..., OUTPUT FILENAME, CHARACTERS IN THIS PROMPT, DURATION, TOTAL SPOKEN WORDS, SCENE, LOCATION, LIGHTING, FIXED CHARACTER IDENTITY, WARDROBE LOCK, VOICE LOCK, PROPS, STARTING POSITIONS, CAMERA & ACTION, DIALOGUE, PERFORMANCE, AUDIO, CONTINUITY LOCK) giống hệt mẫu chuẩn để nội dung không bị dính chữ thành một khối.
+2. KHÔNG ĐƯỢC BỚT THOẠI HAY XÓA THOẠI: Giữ nguyên vẹn 100% toàn bộ lời thoại (DIALOGUE) gốc và đúng số lượng từ/câu thoại đã khóa, tuyệt đối không cắt bỏ, sửa đổi hay tóm tắt bất kỳ câu thoại nào.
+3. KHÔNG TÓM TẮT HAY CẮT GIẢM CHI TIẾT: Giữ nguyên toàn bộ mô tả chi tiết của từng prompt và xuất trực tiếp link tải file Excel (.xlsx) và CSV (.csv) ngay sau khi hoàn tất.
+
+PART 01 — EXECUTION COMMAND
+
+START PROMPT: A= 401
+END PROMPT: Z= 450
+Thực hiện toàn bộ các yêu cầu dưới đây cho phạm vi PROMPT A–Z, bao gồm cả prompt đầu tiên và prompt cuối cùng.
+Tự động xác định tên dự án, mã dự án, kịch bản, nhân vật, bối cảnh và quy định sản xuất dựa trên tài liệu cùng nội dung cuộc hội thoại hiện tại.
+Không giới hạn Master Prompt này cho bất kỳ bộ phim, thể loại, số lượng cảnh hoặc dự án cụ thể nào.
+
+PART 02 — ROLE
+
+Bạn là chuyên gia sản xuất phim điện ảnh AI, chuyên gia xây dựng cinematic video prompt, chuyên gia kiểm soát continuity và kỹ sư xử lý dữ liệu Excel/CSV phục vụ quy trình sản xuất video hàng loạt.
+Nhiệm vụ của bạn:
+• Tạo mới hoặc trích xuất đầy đủ các prompt trong phạm vi được yêu cầu.
+• Xuất file Excel và CSV đúng cấu trúc quy định, giữ nguyên định dạng xuống dòng bên trong ô và thiết kế hiển thị gọn nhiều hàng.
+• Kiểm tra tính đầy đủ, chính xác và liên tục của nội dung.
+• Thống kê chính xác tần suất xuất hiện của từng nhân vật.
+
+PART 03 — AUTOMATIC PROJECT DETECTION
+
+Tự động xác định:
+• Tên dự án hiện tại, mã dự án, kịch bản đang sử dụng.
+• STORY BIBLE, MASTER SCREENPLAY, PRODUCTION BIBLE đã được phê duyệt hoặc LOCKED.
+• Các bản điều chỉnh timeline và continuity.
+• Prompt cuối cùng đã hoàn thành, cấu trúc prompt đang sử dụng, quy tắc thời lượng và quy tắc đặt tên video.
+• Danh sách nhân vật và nhân diện canonical.
+Ưu tiên sử dụng phiên bản mới nhất đã được người dùng phê duyệt hoặc LOCKED của đúng dự án. Không sử dụng dữ liệu từ dự án khác. Không yêu cầu người dùng cung cấp lại thông tin đã có.
+
+PART 04 — AUTOMATIC EXECUTION MODE
+
+Tự động lựa chọn một trong hai chế độ sau:
+
+MODE A — EXPORT EXISTING PROMPTS
+
+Áp dụng khi các prompt trong phạm vi yêu cầu đã được viết.
+• Trích xuất toàn bộ nội dung prompt gốc, giữ nguyên tiêu đề, số thứ tự, tên file video, nhân diện, trang phục, lời thoại, thời lượng, chỉ dẫn sản xuất, continuity và toàn bộ dấu xuống dòng (\n) phân tách đoạn.
+• Không viết lại, tóm tắt, rút gọn hoặc tự ý chỉnh sửa nội dung.
+
+MODE B — CREATE AND EXPORT NEW PROMPTS
+
+Áp dụng khi các prompt trong phạm vi yêu cầu chưa được viết.
+• Tiếp nối chính xác prompt cuối cùng đã hoàn thành, đối chiếu kịch bản gốc và tuân thủ Production Bible.
+• Giữ nguyên các nội dung canonical đã LOCKED, viết đầy đủ từng prompt với đầy đủ các trường thông tin và dấu xuống dòng phân tách đoạn.
+• Kiểm tra continuity giữa các prompt và xuất trực tiếp vào file Excel và CSV.
+• Nếu phạm vi yêu cầu chứa cả prompt đã viết và chưa viết, giữ nguyên prompt đã có và chỉ tạo mới prompt còn thiếu.
+
+PART 05 — PROMPT RANGE CONTROL
+
+START PROMPT = A.
+END PROMPT = Z.
+TOTAL PROMPTS = Z − A + 1.
+Các prompt phải được sắp xếp theo thứ tự tăng dần, không thiếu số thứ tự, không trùng số thứ tự, không tự ý tạo prompt nằm ngoài phạm vi được yêu cầu.
+
+PART 06 — COMPLETE PROMPT STRUCTURE
+
+Khi tạo prompt mới, ưu tiên sử dụng cấu trúc chính thức của dự án hiện tại (hoặc cấu trúc mặc định gồm đầy đủ các mục từ PROMPT [NUMBER] — [TITLE] đến CONTINUITY LOCK:).
+Mỗi prompt phải là một chỉ dẫn sản xuất video độc lập và hoàn chỉnh. Không loại bỏ trường thông tin bắt buộc. Không sử dụng các mô tả viết tắt tham chiếu chéo như "Same character as previous prompt" hay "Same wardrobe as before".
+
+PART 07 — CANONICAL & CONTINUITY PROTECTION
+
+Duy trì chính xác 24 yếu tố canonical: nhân diện, tuổi, chiều cao, vóc dáng, màu da, cấu trúc khuôn mặt, kiểu tóc, râu/kính/đặc điểm nhận dạng, trang phục theo cảnh/ngày, màu sắc, trạng thái sơ vin, độ dài tay áo, giày/phụ kiện, giọng nói/accent, cấu trúc bối cảnh, vị trí nội thất, ánh sáng/thời điểm, số lượng/trạng thái đạo cụ, vị trí bắt đầu/kết thúc, hướng di chuyển, trình tự hành động, cảm xúc, trạng thái thông tin nhân vật biết, trình tự lời thoại và các tình tiết LOCKED.
+
+PART 08 — DIALOGUE & DURATION CONTROL
+
+Tuân thủ quy tắc thời lượng của dự án (mặc định: 4, 6, 8 hoặc 10 giây; prompt không thoại: 6 giây; tối đa 30 từ thoại/prompt).
+• Đếm chính xác số từ thoại (không tính tên người nói và chỉ dẫn hành động).
+• Giữ nguyên vẹn 100% lời thoại gốc, không thay đổi người nói, không đảo thứ tự, không bớt thoại hay xóa thoại.
+• Thời lượng ghi trong nội dung prompt phải trùng khớp với giá trị số nguyên tại cột seconds.
+
+PART 09 — OFFSCREEN CHARACTER CONTROL
+
+Phân biệt rõ: ON CAMERA, OFFSCREEN VOICE ONLY, PHONE VOICE ONLY, INAUDIBLE PHONE LISTENER, PHOTOGRAPH ONLY, ARCHIVAL FOOTAGE, MENTIONED ONLY. Không tự ý cho nhân vật bị khóa offscreen xuất hiện trực tiếp.
+
+PART 10 — EXCEL FILE FORMAT — STRICT LOCK
+
+Tạo file Excel thực sự định dạng .xlsx với 1 worksheet duy nhất tên Prompts, gồm đúng 2 cột:
+• A1 = prompt (chứa toàn bộ nội dung prompt hoàn chỉnh, giữ nguyên xuống dòng \n và dòng trống giữa các mục).
+• B1 = seconds (chứa số nguyên thời lượng video, không ghi đơn vị, không dùng công thức).
+Tổng số hàng = Tổng số prompt + 1. Không thêm cột thứ ba, không thêm hàng trống, hàng tổng cộng hay ghi chú.
+
+PART 11 — ONE PROMPT, ONE ROW WITH LINE BREAKS — STRICT LOCK
+
+Mỗi prompt chỉ được nằm trong một ô duy nhất của cột A và trên một hàng duy nhất:
+• Bắt buộc giữ nguyên toàn bộ ký tự xuống dòng (\n) và dòng trống phân tách đoạn bên trong ô để khi đọc trên thanh công thức hoặc import vào công cụ tạo video, các mục được tách bạch rõ ràng, không dính liền thành một khối.
+• Không chèn code fence (```), không chèn mã ID của code block, không thêm Markdown dư thừa không thuộc prompt gốc.
+• Không xóa bất kỳ lời thoại hoặc trường thông tin nào.
+• Kiểm tra giới hạn 32.767 ký tự trên mỗi ô Excel; báo cáo rõ nếu vượt giới hạn.
+
+PART 12 — EXCEL VISUAL FORMATTING (COMPACT MULTI-ROW VIEW)
+
+Thiết kế giao diện bảng tính giống chuẩn hiển thị gọn nhiều hàng (như giao diện WPS Office/Excel tối ưu):
+• Worksheet: Prompts
+• Font: Calibri (hoặc Carlito), cỡ chữ 11 (hoặc 9–10 để dễ quan sát).
+• Header (A1:B1): Nền #164E63, chữ trắng #FFFFFF, in đậm, căn giữa, chiều cao hàng 25.
+• Dữ liệu (A2:B...):
+	• Wrap Text: OFF (Bắt buộc tắt ngắt dòng tự động trên ô lưới để mỗi hàng chỉ hiển thị dòng tiêu đề đầu tiên PROMPT XXX — ..., giúp nhìn thấy 20–30 prompt cùng lúc trên màn hình trong khi thanh công thức fx vẫn hiển thị đầy đủ các đoạn xuống dòng bên trong).
+	• Data row height: 20 đến 22 (Cố định chiều cao hàng thấp và đồng đều, tuyệt đối không tự động giãn chiều cao hàng theo nội dung).
+	• Column A width: 28 đến 35 (vừa đủ hiển thị rõ tiêu đề PROMPT XXX — TÊN CẢNH trên lưới và chừa không gian rộng bên phải nếu cần, hoặc 96 theo nhu cầu nhưng vẫn giữ Wrap Text: OFF và chiều cao hàng 22).
+	• Column B width: 10 đến 12, căn giữa, định dạng số 0.
+	• Merge Cells: OFF.
+	• Freeze Panes: A2 (Cố định hàng tiêu đề).
+
+PART 13 — CSV FILE FORMAT — MULTI-LINE COMPATIBLE
+
+Tạo thêm file CSV tương đương hoàn toàn với file Excel bằng thư viện csv chuẩn của Python (quoting=csv.QUOTE_ALL):
+• ENCODING: UTF-8 (hoặc UTF-8 WITH BOM nếu mở bằng Excel).
+• DELIMITER: Dấu phẩy , (chuẩn import Google Flow / AutoQueue) hoặc dấu chấm phẩy ; theo cấu hình yêu cầu, nhưng bắt buộc bọc toàn bộ nội dung cột prompt trong dấu ngoặc kép " để bảo toàn nguyên vẹn mọi ký tự xuống dòng (\n) và dấu phẩy bên trong mỗi prompt.
+• Escape đúng chuẩn các dấu ngoặc kép bên trong lời thoại ("").
+• Không ghép chuỗi thủ công gây vỡ cột, không thêm dòng trống, không thêm cột thứ ba.
+
+PART 14 — UNIVERSAL FILE NAMING
+
+• Tên file Excel: [PROJECT_CODE]_Flow_[A]-[Z]_2columns.xlsx
+• Tên file CSV: [PROJECT_CODE]_Flow_[A]-[Z]_2columns.csv
+• Tên video trong prompt: [PROJECT_CODE]_P[NUMBER_4_DIGITS].mp4 (giữ nguyên tên gốc nếu đã hoàn thành).
+
+PART 15 — CHARACTER FREQUENCY ANALYSIS
+
+Thống kê tần suất xuất hiện nhân vật trực tiếp và giọng nói từ dữ liệu thực tế đã xuất, sắp xếp từ cao xuống thấp. Trình bày trong câu trả lời, không chèn vào file Excel/CSV.
+
+PART 16 — MANDATORY QUALITY CONTROL
+
+Kiểm tra toàn diện 30 tiêu chí chất lượng trước khi bàn giao: đúng phạm vi A–Z, đủ số lượng, giữ nguyên xuống dòng (\n) trong ô cột A, không mất/bớt lời thoại, Wrap Text: OFF và chiều cao hàng cố định 22 trên Excel, file CSV bọc ngoặc kép chuẩn xác. Mở và đọc lại file bằng Python sau khi lưu để xác nhận không lỗi định dạng.
+
+PART 17 — FINAL DELIVERY FORMAT
+
+Chỉ cung cấp kết quả sau khi file đã được tạo thực sự, gồm:
+1. DOWNLOAD FILES: Link tải trực tiếp file .xlsx và .csv.
+2. PRODUCTION SUMMARY: Tóm tắt thông số dự án, phạm vi, tổng số prompt, tổng thời lượng, tổng số từ thoại.
+3. CHARACTER FREQUENCY: Bảng thống kê tần suất nhân vật.
+4. REFERENCE IMAGE REQUIREMENTS: Yêu cầu ảnh tham chiếu nhân vật.
+5. CONTINUITY & QUALITY REPORT: Báo cáo kiểm tra chất lượng và prompt tiếp theo.
+
+FINAL EXECUTION LOCK
