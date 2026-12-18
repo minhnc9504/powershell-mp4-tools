@@ -76,7 +76,9 @@
     .fold { text-align:left; color:var(--ink); font:inherit; padding:0; border:none; gap:11px }
     .fold:hover { background:transparent; color:var(--cyan) }
     .fold svg { color:var(--cyan); background:var(--tint); width:32px; height:32px; padding:7px; border-radius:9px }
-    .actions { margin-left:auto; gap:4px }
+    .actions { margin-left:auto; gap:4px; flex-wrap:wrap }
+    #tool7b #cancelShutdown { color:var(--warn); font-size:12px; border:1px solid var(--line) }
+    [data-minutes][aria-pressed=true] { color:var(--cyan); background:var(--tint) }
     .actions button:not(.btn-copy),#menu { padding:7px; border:0 }
     .actions [aria-pressed=true] { color:var(--warn) }
     .actions [aria-pressed=true] svg { fill:currentColor }
@@ -201,9 +203,9 @@
     <div class="group-block" data-group="check">
       <div class="group-title">Tổng quan thư mục</div>
       <div class="stack">
-        <article class="card">
+        <article class="card" id="tool0">
           <div class="card-head">
-            <h2 class="card-title">0. Kiểm tra tổng quát thư mục video</h2>
+            <h2 class="card-title">0A. Kiểm tra tổng quát thư mục video</h2>
             <span class="badge badge-info">Chỉ kiểm tra</span>
           </div>
           <p class="card-desc">Đếm file MP4 đã có và còn thiếu, liệt kê số thiếu và file dưới 100 KB trong dải đã chọn. Kiểm tra cả thư mục để tìm file trùng lặp, chưa cắt tiền tố, ngoài dải hoặc sai định dạng.</p>
@@ -242,6 +244,68 @@
     <div class="group-block" data-group="rename">
       <div class="group-title">Đổi tên &amp; dọn dẹp</div>
       <div class="stack">
+        <article class="card" id="toolMaster0">
+          <div class="card-head">
+            <h2 class="card-title">0. Master PowerShell</h2>
+            <span class="badge badge-danger">Tự động dọn dẹp &amp; Kiểm tra toàn diện</span>
+          </div>
+          <p class="card-desc">Chạy gộp tất cả các bước trong 1 lần: Đổi tên chuẩn, xóa file trùng lặp, kiểm tra file lỗi/thừa, đếm số lượng và xuất danh sách file thiếu.</p>
+          <p class="card-desc badge-warn">Đổi tên và xóa vĩnh viễn MP4 có đuôi (1), (2)… trong cả thư mục hiện tại, kể cả khi thiếu bản gốc. Dải số chỉ dùng để đối chiếu danh sách. Đổi $saveMissing thành $true để ghi đè thieu.txt.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll" tabindex="0" aria-label="Lệnh Master PowerShell"><pre id="cmdMaster">&amp; {
+    $range = 1..900
+    $saveMissing = $false
+    $ErrorActionPreference = 'Stop'
+
+    Write-Host '=== 1. Đổi tên MP4 ===' -ForegroundColor Cyan
+    $videos = @(Get-ChildItem -File -Force -Filter '*.mp4')
+    foreach ($file in $videos) {
+        if ($file.Name -notmatch '^\d+\s*-\s*(.+\.mp4)$') { continue }
+        $name = $Matches[1]
+        if (Test-Path -LiteralPath (Join-Path $file.DirectoryName $name)) {
+            Write-Warning "Giữ nguyên $($file.Name) vì đã có $name"
+            continue
+        }
+        Rename-Item -LiteralPath $file.FullName -NewName $name
+        "$($file.Name) -> $name"
+    }
+
+    Write-Host '=== 2. Xóa vĩnh viễn bản trùng ===' -ForegroundColor Cyan
+    Get-ChildItem -File -Force -Filter '*.mp4' |
+        Where-Object { $_.Name -match '\([1-9]\d*\)\.mp4$' } |
+        ForEach-Object {
+            Remove-Item -LiteralPath $_.FullName -Force
+            "Đã xóa: $($_.Name)"
+        }
+
+    Write-Host '=== 3. Kiểm tra dung lượng và tên file ===' -ForegroundColor Cyan
+    $files = @(Get-ChildItem -File -Force)
+    $expected = @{}
+    foreach ($n in $range) { $expected[('{0:D3}.mp4' -f $n)] = $n }
+    $small = @($files | Where-Object { $_.Extension -eq '.mp4' -and $_.Length -lt 100KB })
+    $extra = @($files | Where-Object { !$expected.ContainsKey($_.Name) -and $_.Name -ne 'thieu.txt' })
+    "MP4 dưới 100 KB ($($small.Count))"
+    foreach ($file in $small) { "  $($file.Name) ($($file.Length) byte)" }
+    "File thừa hoặc sai định dạng ($($extra.Count))"
+    foreach ($file in $extra) { "  $($file.Name)" }
+
+    Write-Host "=== 4. Tổng kết dải $($range[0])–$($range[-1]) ===" -ForegroundColor Cyan
+    foreach ($file in $files) { $expected.Remove($file.Name) }
+    $missing = @($expected.Values |
+        Sort-Object | ForEach-Object { '{0:D3}' -f $_ })
+    $line = $missing -join ', '
+    "ĐÃ CÓ: $($range.Count - $missing.Count)"
+    "ĐANG THIẾU: $($missing.Count)"
+    "Số thiếu: $(if ($line) { $line } else { 'Không có' })"
+    if ($saveMissing) {
+        Set-Content -LiteralPath './thieu.txt' -Value $line -Encoding UTF8
+        'Đã lưu thieu.txt'
+    }
+}</pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+
         <article class="card">
           <div class="card-head">
             <h2 class="card-title">1. Cắt bỏ số thứ tự tải về ở đầu tên file</h2>
@@ -369,6 +433,31 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
           </div>
         </article>
 
+        <article class="card" id="tool7b">
+          <div class="card-head">
+            <h2 class="card-title">Giữ sáng màn hình &amp; Hẹn giờ tắt máy</h2>
+            <span class="badge badge-warn">Tự động tắt nguồn</span>
+          </div>
+          <p class="card-desc">Giữ màn hình luôn sáng trong X phút rồi tự động tắt nguồn. Hỗ trợ nhấn Ctrl+C hoặc phím Q để hủy quy trình tắt máy bất cứ lúc nào.<br>
+            <a href="./keep_awake_shutdown.txt" target="_blank" rel="noopener noreferrer">Mở file keep_awake_shutdown.txt</a>
+          </p>
+          <p class="card-desc">Hãy lưu công việc trước khi chạy vì lệnh buộc đóng ứng dụng. Nếu đã đóng PowerShell, hãy dán và chạy lệnh hủy trong cửa sổ mới trước khi hết giờ.</p>
+          <div class="range-inputs">
+            <label class="range-field">Số phút (X):
+              <input id="minutes" type="number" min="1" max="5256000" step="1" value="80" required>
+            </label>
+            <button type="button" data-minutes="60">60 phút</button>
+            <button type="button" data-minutes="80">80 phút</button>
+            <button type="button" data-minutes="120">120 phút</button>
+            <button type="button" data-minutes="180">180 phút</button>
+          </div>
+          <div class="cmd-box">
+            <div class="cmd-scroll" tabindex="0"><pre id="cmdShutdown"></pre></div>
+            <button type="button" class="btn-copy" disabled onclick="copyCommand(this)">Copy</button>
+            <button type="button" id="cancelShutdown" onclick="copyCommand(this, 'shutdown /a')">Copy lệnh Hủy (shutdown /a)</button>
+          </div>
+        </article>
+
         <!-- Mục 8: Nhập danh sách số thứ tự để gen câu lệnh xóa file -->
         <article class="card">
           <div class="card-head">
@@ -483,6 +572,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
 
   <div class="toast" id="toast">Đã sao chép lệnh</div>
 
+  <script src="prompts_data.js"></script>
   <script>
     const htmlEl = document.documentElement;
     const themeIconEl = document.getElementById('themeIcon');
@@ -539,6 +629,9 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
 
     const overview = document.getElementById('cmd0');
     const overviewTemplate = overview.textContent;
+    const master = document.getElementById('cmdMaster');
+    const masterTemplate = master.textContent;
+    const masterCopy = master.closest('.card').querySelector('.btn-copy');
     const presets = document.querySelectorAll('[data-range]');
     presets.forEach(button => {
       button.onclick = () => {
@@ -558,7 +651,14 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         ? overviewTemplate.replace('1..900', `${start}..${end}`)
         : '# Kiểm tra lại dải số trước khi chạy.';
 
-      if (end >= start) {
+      const validRange = startEl.validity.valid && endEl.validity.valid &&
+        startEl.valueAsNumber === start && endEl.valueAsNumber === end && start >= 1 && end >= start && end <= 2147483647;
+      masterCopy.disabled = !validRange;
+      master.textContent = validRange
+        ? masterTemplate.replace('1..900', start + '..' + end)
+        : '# Kiểm tra lại dải số trước khi chạy.';
+
+      if (validRange) {
         const total = end - start + 1;
         summaryEl.textContent = `${total.toLocaleString('vi-VN')} file (${start} – ${end})`;
         summaryEl.style.color = 'var(--cyan)';
@@ -686,11 +786,11 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         const key = btn.dataset.filter;
         btn.classList.toggle('active',key===filter);
         btn.setAttribute('aria-pressed',key===filter);
-        btn.querySelector('small').textContent = new Set(cards.filter(c=>matches(c,key)).map(c=>c.id.match(/\d+/)[0])).size;
+        btn.querySelector('small').textContent = new Set(cards.filter(c=>matches(c,key)).map(c=>c.id.replace(/[ab]$/, ''))).size;
       });
       for (const card of cards) {
         const found = /^\d+[ab]?$/.test(q)
-          ? card.id === 'tool'+q || card.id.match(/\d+/)[0] === q
+          ? card.dataset.number === q || card.dataset.number.match(/\d+/)[0] === q
           : card.dataset.search.includes(q);
         card.hidden = q ? !found : !matches(card,filter);
       }
@@ -713,8 +813,9 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     }
     for (const card of cards) {
       const title = card.querySelector('h2');
-      const number = title.textContent.split('.')[0].toLowerCase();
-      card.id = 'tool'+number;
+      const number = card.id === 'tool7b' ? '7b' : title.textContent.split('.')[0].toLowerCase();
+      card.dataset.number = number;
+      card.id ||= 'tool'+number;
       card.dataset.group = card.closest('.group-block').dataset.group;
       card.dataset.search = normalize(title.textContent+' '+card.querySelector('.card-desc').textContent+' '+labels[card.dataset.group]);
       const glyph = card.querySelector('.badge-danger') ? 'trash' : ({11:'sheet',12:'image'})[number] || card.dataset.group;
@@ -775,6 +876,8 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       action('down','Thu gọn hoặc mở thẻ',toggle).className='chevron';
       const copy = card.querySelector('.btn-copy');
       actions.append(copy);
+      const cancel = card.querySelector('#cancelShutdown');
+      if (cancel) actions.append(cancel);
       copy.addEventListener('click',()=>remember(card));
       fold(card,number === '10' || number === '11');
     }
@@ -824,27 +927,43 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     };
     refresh();
 
-    async function loadPrompt(card) {
-      const link = card.querySelector('.card-desc a');
+    function loadPrompt(card) {
       const preview = card.querySelector('pre');
       const copy = card.querySelector('.btn-copy');
-      try {
-        const response = await fetch(link.href, { cache: 'no-cache' });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const text = (await response.text()).replace(/\r\n?/g, '\n');
-        if (!text.trim()) throw new Error('File trống');
-        if (preview.id === 'cmd11') {
-          initExcelPrompt(preview, copy, text);
-        } else {
-          preview.textContent = text;
-          copy.disabled = false;
-        }
-      } catch (error) {
-        console.warn(link.href, error);
-        preview.textContent = location.protocol === 'file:'
-          ? 'Hãy mở trang qua HTTP hoặc HTTPS để tải prompt tự động.'
-          : 'Không tải được prompt. Hãy kiểm tra file ở liên kết trên và tải lại trang.';
+      const key = card.querySelector('.card-desc a').getAttribute('href').slice(2, -4);
+      const template = window.PROMPTS_DATA?.[key]?.replace(/\r\n?/g, '\n');
+      if (!template?.trim()) {
+        preview.textContent = 'Thiếu dữ liệu. Hãy chạy node build-prompts.cjs và tải lại trang.';
+        return;
       }
+      if (key === 'excel') return initExcelPrompt(preview, copy, template);
+      if (key === 'keep_awake_shutdown') return initShutdown(preview, copy, template);
+      preview.textContent = template;
+      copy.disabled = false;
+    }
+
+    function initShutdown(preview, copy, template) {
+      const minutes = byId('minutes');
+      const buttons = document.querySelectorAll('[data-minutes]');
+      const firstLine = /^\$phut\s*=\s*\[int\]\(Read-Host[^\n]*\)$/m;
+      if (!firstLine.test(template)) {
+        preview.textContent = 'Không tìm thấy dòng nhập số phút trong mẫu.';
+        return;
+      }
+      function render() {
+        const value = minutes.valueAsNumber;
+        copy.disabled = !minutes.validity.valid || !Number.isSafeInteger(value);
+        buttons.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.minutes) === value));
+        preview.textContent = copy.disabled
+          ? 'Nhập số phút nguyên từ 1 đến 5.256.000.'
+          : template.replace(firstLine, () => '$phut = ' + value);
+      }
+      buttons.forEach(b => b.onclick = () => {
+        minutes.value = b.dataset.minutes;
+        render();
+      });
+      minutes.addEventListener('input', render);
+      render();
     }
 
     function initExcelPrompt(promptEl, copyButton, template) {
@@ -859,10 +978,11 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       const endPattern = /(END PROMPT:\s*Z\s*=\s*)\d+/;
       const execution = /^START PROMPT: A= \d+\nEND PROMPT: Z= \d+\nThực hiện .*phạm vi PROMPT A–Z.*$/m;
       const control = /^START PROMPT = A\.\nEND PROMPT = Z\.\nTOTAL PROMPTS = Z − A \+ 1\.$/m;
-      if (!execution.test(template) || !control.test(template)) {
-        throw new Error('Thiếu phạm vi A hoặc Z trong excel.txt');
-      }
 
+      if (!execution.test(template) || !control.test(template)) {
+        promptEl.textContent = 'Kiểm tra phần A và Z trong excel.txt rồi tạo lại prompts_data.js.';
+        return;
+      }
       function renderPrompt() {
         const useList = listMode.checked;
         byId('excelRange').hidden = useList;
@@ -925,6 +1045,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       });
       [start, end, list].forEach(input => input.addEventListener('input', renderPrompt));
       renderPrompt();
+
     }
 
     function showToast(msg) {
@@ -934,10 +1055,11 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
     }
 
-    function copyCommand(btn) {
+    function copyCommand(btn, command) {
       const box = btn.closest('.card').querySelector('.cmd-box');
       const codeEl = box.querySelector('code, pre');
-      const text = codeEl ? codeEl.textContent : '';
+      const text = command || codeEl?.textContent;
+      btn.dataset.label ||= btn.textContent;
       if (!text) return;
 
       const onSuccess = () => {
@@ -946,7 +1068,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         showToast('✓ Đã sao chép nội dung vào Clipboard');
         clearTimeout(btn.copyTimer);
         btn.copyTimer = setTimeout(() => {
-          btn.textContent = 'Copy';
+          btn.textContent = btn.dataset.label;
           btn.classList.remove('copied');
         }, 1400);
       };
@@ -973,7 +1095,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
 
     applyTheme(prefs.getItem('ps_mp4_theme') || 'dark');
     updateCommands();
-    document.querySelectorAll('.prompt-card').forEach(loadPrompt);
+    document.querySelectorAll('.prompt-card, #tool7b').forEach(loadPrompt);
   </script>
 </body>
 </html>

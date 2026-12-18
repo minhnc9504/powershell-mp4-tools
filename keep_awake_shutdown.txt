@@ -1,0 +1,37 @@
+$phut = [int](Read-Host "Nhap so phut muon giu sang man hinh truoc khi tat may")
+$giay = $phut * 60
+
+$code = @'
+[DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+public static extern uint SetThreadExecutionState(uint esFlags);
+'@
+$ste = Add-Type -MemberDefinition $code -Name System -Namespace Win32 -PassThru
+$null = $ste::SetThreadExecutionState([uint32]"0x80000003")
+
+# Lên lịch tắt máy sau $giay giây
+shutdown.exe /s /f /t $giay
+Write-Host "`n[DA KICH HOAT] Giu man hinh sang va hen gio tat may sau $phut phut ($giay giay)." -ForegroundColor Green
+Write-Host "-> Nhan Ctrl+C (hoac phim Q) bat cu luc nao de HUY TAT MAY va tra lai trang thai binh thuong.`n" -ForegroundColor Yellow
+
+try {
+    $hetGio = (Get-Date).AddSeconds($giay)
+    while ((Get-Date) -lt $hetGio) {
+        $conLai = [math]::Ceiling(($hetGio - (Get-Date)).TotalSeconds)
+        Write-Host "`rThoi gian con lai truoc khi tat nguon: $conLai giay...   " -NoNewline -ForegroundColor Cyan
+        if ([Console]::KeyAvailable) {
+            $key = [Console]::ReadKey($true)
+            if ($key.Key -eq 'Q') { break }
+        }
+        Start-Sleep -Seconds 1
+    }
+}
+finally {
+    # Luôn chạy khối này dù hết giờ hay người dùng bấm Ctrl+C / Q
+    $null = $ste::SetThreadExecutionState([uint32]"0x80000000")
+    if ((Get-Date) -lt $hetGio) {
+        shutdown.exe /a 2>$null
+        Write-Host "`n`n[DA HUY] Da huy lenh tat may va khoi phuc che do tat man hinh mac dinh!" -ForegroundColor Red
+    } else {
+        Write-Host "`n`n[HET GIO] May tinh dang tien hanh tat nguon..." -ForegroundColor Green
+    }
+}
