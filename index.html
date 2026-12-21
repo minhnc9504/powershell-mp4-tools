@@ -9,20 +9,25 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg:#101114; --panel:#18191e; --side:#141519; --line:#2c2d35;
-      --ink:#f2f2f6; --soft:#abaebd; --well:#101115; --hover:#23242c;
-      --cyan:#b3acff; --tint:#292641; --rose:#ff969f; --warn:#edc285;
-      --rail:238px;
+      --bg:#090B10; --panel:#121620; --side:#0D1017; --hover:#161B28;
+      --line:rgba(255,255,255,.08); --edge:rgba(255,255,255,.06); --field:#263044;
+      --ink:#F8FAFC; --soft:#94A3B8; --muted:#64748B; --well:#0B0E14; --code:#080A0F;
+      --primary:#6366F1; --primary-hover:#4F46E5; --cyan:#a5b4fc; --tint:rgba(99,102,241,.15);
+      --rose:#F87171; --warn:#fbbf24; --green:#5eeac1; --blue:#7dd3fc; --scroll:#30394c;
+      --mono:"JetBrains Mono","Fira Code",Consolas,monospace;
+      --rail:246px; --gutter:max(3vw, (100% - 1080px) / 2);
     }
     [data-theme="light"] {
       color-scheme:light;
+      --muted:#59677c; --green:#047857; --blue:#0369a1; --code:#f5f7fc;
+      --field:#cbd5e1; --edge:#dfe4ef; --scroll:#bcc6d6;
       --bg:#fafafd; --panel:#fff; --side:#f3f4f8; --line:#dcdee7;
       --ink:#20212b; --soft:#595d70; --well:#f6f7fb; --hover:#e9eaf2;
       --cyan:#5842be; --tint:#ece8ff; --rose:#ac263e; --warn:#945405;
     }
-    * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+    * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--scroll) transparent }
     [hidden] { display:none!important }
-    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.55 "Segoe UI",system-ui,sans-serif; padding-left:var(--rail) }
+    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.55 Inter,system-ui,"Segoe UI",sans-serif; padding-left:var(--rail) }
     button,input,textarea { font:inherit; color:inherit; border:1px solid var(--line); background:var(--well); border-radius:7px; padding:7px 11px; min-width:0 }
     button,summary { cursor:pointer }
     button { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:transparent; color:var(--soft); font-size:13px; font-weight:500; transition:background .15s,color .15s }
@@ -31,46 +36,52 @@
     :focus-visible { outline:2px solid var(--cyan); outline-offset:2px }
     a,.inline { color:var(--cyan) }
     svg { width:17px; height:17px; flex:none; vertical-align:middle }
-    aside { position:fixed; inset:0 auto 0 0; width:var(--rail); background:var(--side); border-right:1px solid var(--line); padding:18px 13px; display:flex; flex-direction:column; overflow:auto; z-index:5 }
+    aside { position:fixed; inset:0 auto 0 0; width:var(--rail); background:color-mix(in srgb,var(--side) 95%,transparent); backdrop-filter:blur(12px); border-right:1px solid var(--line); padding:18px 13px; display:flex; flex-direction:column; overflow:auto; z-index:5 }
     .brand { display:flex; align-items:center; gap:10px; padding:0 8px 25px; font-weight:650; font-size:16px; letter-spacing:-.4px; white-space:nowrap }
     .brand svg { background:linear-gradient(140deg,#998bff,#5843ca); color:white; width:31px; height:31px; padding:5px; border-radius:9px }
     nav button,aside>button { width:100%; justify-content:flex-start; gap:11px; border:0; margin:2px 0; padding:9px 12px; white-space:nowrap }
-    nav button.active { color:var(--cyan); background:var(--tint); font-weight:600 }
-    nav small { margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums }
+    nav button.active { color:var(--ink); background:rgba(99,102,241,.15); box-shadow:inset 3px 0 var(--primary); font-weight:600 }
+    nav button.active svg,nav button.active small { color:var(--cyan) }
+    nav small { margin-left:auto; color:var(--soft); font-size:12px; font-variant-numeric:tabular-nums }
     nav p { margin:27px 12px 7px; font-size:11px; color:var(--soft); font-weight:600; letter-spacing:1px }
-    aside>button { margin-top:auto }
+    aside>button { margin-top:auto; border:1px solid var(--line); background:var(--panel); font-size:12px; padding:8px 12px }
     .top,.search,.actions,.range-inputs,.range-field,.toolbar,.del-bar,.card-head,.heading { display:flex; align-items:center; gap:12px }
-    .top { position:sticky; top:0; z-index:3; background:var(--bg); border-bottom:1px solid var(--line); padding:13px 4%; color:var(--soft) }
-    .search { background:var(--panel); border:1px solid var(--line); padding:0 11px; border-radius:9px; width:min(440px,65%); margin-right:auto; gap:8px }
-    .search:focus-within { border-color:var(--cyan) }
+    /* One sticky surface keeps all rows aligned when filters change. */
+    .dock { position:sticky; top:0; z-index:3; padding:0 var(--gutter); background:color-mix(in srgb,var(--side) 94%,transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); box-shadow:0 6px 24px #0001 }
+    .top { padding:11px 0; color:var(--soft) }
+    .search { background:var(--panel); border:1px solid var(--line); padding:0 11px; border-radius:9px; width:min(510px,65%); margin-right:auto; gap:8px }
+    .search:focus-within, input:not([type=search]):focus, textarea:focus, #tool13 select:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 2px rgba(99,102,241,.25) }
+    input,textarea { border-color:var(--field); accent-color:var(--primary) }
+    ::placeholder { color:var(--muted) }
     .search input { background:none; border:none; padding:8px 0; flex:1; outline:none }
     kbd { font:12px "Segoe UI",sans-serif; border:1px solid var(--line); padding:1px 6px; border-radius:4px; white-space:nowrap }
-    .wrap { max-width:1140px; margin:auto; padding:32px 4% }
+    .wrap { padding:24px var(--gutter) }
     .heading { justify-content:space-between; margin-bottom:20px }
     h1 { font-size:27px; line-height:1.3; letter-spacing:-.8px; margin:0 }
     .guide { color:var(--soft); margin:0 0 16px; font-size:13px }
     summary { width:fit-content; border-radius:6px }
     .toolbar,.del-bar,.range-inputs,.heading { flex-wrap:wrap }
-    .toolbar { justify-content:space-between; background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:13px 16px }
+    .toolbar { justify-content:space-between; border-top:1px solid var(--line); padding:10px 0; gap:8px }
     .range-field { gap:8px }
     .excel-step { display:flex; align-items:center; gap:8px }
     .excel-step button { white-space:nowrap; padding:6px 9px }
     #excelNext, #v3Next { color:var(--cyan) }
     .range-inputs,.del-bar { color:var(--soft); font-size:13px }
-    input[type=number] { width:92px; color:var(--ink); font-weight:600 }
+    input[type=number] { width:82px; font-family:var(--mono); color:var(--ink); font-weight:600 }
     .del-input { flex:1; min-width:120px; color:var(--ink); resize:vertical; min-height:38px }
     .summary-pill,.del-count { color:var(--cyan); font-weight:600 }
     .quick-tabs,.presets { display:flex; flex-wrap:wrap; gap:5px }
-    .quick-tabs { margin-bottom:18px; border-bottom:1px solid var(--line) }
-    .quick-tabs button { border:0; border-bottom:2px solid transparent; border-radius:6px 6px 0 0; padding:8px 10px }
-    .quick-tabs [aria-pressed=true] { color:var(--cyan); border-color:currentColor }
+    .quick-tabs { padding-bottom:10px; flex-wrap:nowrap; overflow-x:auto; white-space:nowrap }
+    .quick-tabs button { border:0; padding:6px 12px; flex:none }
+    .quick-tabs [aria-pressed=true],.btn-copy,#tool13 .btn-both { background:var(--primary); color:white; box-shadow:inset 0 1px #ffffff26 }
     .presets button { padding:5px 9px; font-size:12px; font-variant-numeric:tabular-nums }
     .presets [aria-pressed=true] { color:var(--cyan); background:var(--tint); border-color:var(--cyan) }
-    @media(max-width:480px) { .quick-tabs button { padding:8px 4px; font-size:12px } }
     .group-title { margin:27px 0 11px; color:var(--soft); font-weight:600; font-size:13px; display:flex; gap:9px; align-items:center }
+    .group-title::after { content:""; height:1px; background:var(--line); flex:1 }
+    .group-title svg { color:var(--cyan) }
     .stack { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) }
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:16px 18px; scroll-margin-top:90px }
-    .card:hover { border-color:color-mix(in srgb,var(--line),var(--soft) 25%) }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:16px 18px; scroll-margin-top:220px; transition:background .16s,border-color .16s }
+    .card:hover { background:var(--hover); border-color:rgba(99,102,241,.4) }
     .card-head { gap:10px; flex-wrap:wrap }
     .card-title { flex:1; min-width:min(230px,100%); margin:0; font-size:15px; line-height:1.5 }
     .fold { text-align:left; color:var(--ink); font:inherit; padding:0; border:none; gap:11px }
@@ -82,17 +93,24 @@
     .actions button:not(.btn-copy),#menu { padding:7px; border:0 }
     .actions [aria-pressed=true] { color:var(--warn) }
     .actions [aria-pressed=true] svg { fill:currentColor }
-    .badge { font-size:12px; color:var(--soft) }
-    .badge-danger { color:var(--rose); background:color-mix(in srgb,var(--rose) 10%,transparent); border-radius:5px; padding:2px 7px }
-    .badge-warn { color:var(--warn) }
+    .badge { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; border-radius:6px; padding:3px 8px; border:1px solid rgba(16,185,129,.24); background:rgba(16,185,129,.15); color:var(--green) }
+    .badge::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; flex:none }
+    .badge-warn { color:var(--blue); background:rgba(56,189,248,.15); border-color:#38bdf840 }
+    .prompt-card .badge { color:var(--cyan); background:var(--tint); border-color:#6366f145 }
+    #tool7b .badge,#tool13 .badge,#tool11 .badge { color:var(--warn); background:#f59e0b18; border-color:#f59e0b40 }
+    .badge-danger,.badge-edit,#tool13 .btn-clear { background:rgba(239,68,68,.15); color:var(--rose); border:1px solid rgba(239,68,68,.3) }
     .card-desc { margin:10px 0; color:var(--soft); font-size:13.5px }
-    .cmd-box { margin-top:12px; background:var(--well); border:1px solid var(--line); border-radius:9px; overflow:hidden }
+    .cmd-box { margin-top:12px; background:var(--code); border:1px solid var(--edge); border-radius:8px; overflow:hidden }
     .cmd-scroll { max-height:250px; overflow:auto; padding:13px 15px }
-    pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; font:13px/1.65 Consolas,monospace }
-    .prompt-card pre { font:14px/1.5 "Segoe UI",sans-serif }
-    .btn-copy { color:white; background:#6756d8; border:1px solid #8170ec; padding:5px 13px; min-width:72px; margin-left:5px }
-    .btn-copy:hover { background:#7665e6; color:white }
-    .btn-copy.copied { background:#207553 }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; font:13px/1.65 var(--mono) }
+    code,textarea { font-family:var(--mono) }
+    textarea { border-radius:8px }
+    .btn-copy { position:relative; padding:6px 10px; min-width:100px; margin-left:5px; border:0; font-weight:600 }
+    .btn-copy::before { content:""; width:9px; height:11px; border:1.5px solid; border-radius:2px; box-shadow:3px -3px 0 -1px var(--primary),3px -3px; margin:3px 3px 0 0 }
+    .btn-copy:hover,#tool13 .btn-both:hover,.quick-tabs [aria-pressed=true]:hover { background:var(--primary-hover); color:white }
+    /* Keep the success label visible 100 ms beyond the existing 1400 ms timer. */
+    .btn-copy::after { content:"✓ Đã Copy!"; position:absolute; inset:0; border-radius:inherit; display:grid; place-items:center; background:#047857; color:white; opacity:0; transition:opacity 0s .1s }
+    .btn-copy.copied::after { opacity:1; transition:none }
     .folded>:not(.card-head) { display:none }
     :is(#tool10,#tool11).folded>.card-desc { display:block }
     #tool11.folded>.excel-range { display:flex }
@@ -140,13 +158,47 @@
     @media(max-width:900px) { body.drawer #shade { display:block } }
     #tool13 .export-fields, #tool13 .export-buttons { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin:12px 0 }
     #tool13 label { display:grid; gap:5px; flex:1 1 155px; min-width:0; color:var(--soft); font-size:13px }
-    #tool13 select { font:inherit; border:1px solid var(--line); background:var(--well); border-radius:7px; padding:7px; min-width:0 }
+    #tool13 select { font:inherit; border:1px solid var(--field); background:var(--well); border-radius:7px; padding:7px; min-width:0 }
     #tool13 :is(input,select,textarea) { color:var(--ink); width:100% }
-    #tool13 textarea { min-height:180px; resize:vertical; font:13px/1.55 Consolas,monospace }
+    #tool13 textarea { min-height:180px; resize:vertical; font:13px/1.55 var(--mono) }
     #tool13 .queue-badge, #tool13 .status:not(:empty) { color:var(--cyan); background:var(--tint); padding:7px 11px; border-radius:8px; font-size:13px }
-    #tool13 .btn-both { background:#6756d8; color:white }
-    #tool13 .btn-both:hover { background:#7665e6 }
-    #tool13 .btn-clear, #tool13 .status.err { color:var(--rose) }
+    #tool13 .btn-add { color:var(--green); border-color:#10b98166; background:#10b9811c }
+    #tool13 .btn-add:hover { background:#10b98138 }
+    #tool13 :is(.btn-primary,.btn-success) { background:var(--well); border-color:var(--field); color:var(--ink) }
+    #tool13 :is(.btn-primary,.btn-success):hover { border-color:var(--primary) }
+    #tool13 .btn-clear:hover,#tool13 .status.err { color:var(--rose); background:#ef444435 }
+    #tool13 .export-buttons button { font-weight:600 }
+    @media(max-width:760px), (min-width:901px) and (max-width:1060px) {
+      .toolbar .range-inputs { gap:8px }
+      .toolbar .range-field { flex-direction:row; align-items:center; gap:5px }
+      .toolbar input { width:65px; padding:5px }
+      .toolbar .presets { flex:1; min-width:min(100%,315px) }
+      .toolbar .presets button { flex:1; white-space:nowrap; padding:5px 2px }
+      .card { scroll-margin-top:260px }
+    }
+    @media(max-width:640px) {
+      .dock { padding:0 13px }
+      .top { padding:7px 0 }
+      .quick-tabs { padding-bottom:6px }
+      .quick-tabs button { padding:5px 8px; font-size:12px }
+      .quick-tabs { flex-wrap:wrap; gap:3px }
+      .toolbar { padding:6px 0 }
+      .toolbar .range-inputs { width:100%; justify-content:space-between; font-size:12px }
+      #rangeSummary { max-width:105px; font-size:11px }
+      .excel-step { flex-wrap:wrap }
+      .card-head { gap:8px }
+      .actions { max-width:100% }
+      #tool13 .export-buttons button { flex:1 1 190px }
+    }
+    @media(max-width:390px) {
+      .toolbar input { width:55px; padding:5px 3px; appearance:textfield }
+      .toolbar input::-webkit-inner-spin-button { appearance:none }
+      .toolbar .range-inputs { gap:4px }
+      #rangeSummary { max-width:76px }
+      .actions button:not(.btn-copy) { padding:5px }
+      .btn-copy { min-width:94px; margin-left:2px }
+    }
+    @media(max-height:460px) { .dock { max-height:45dvh; overflow:auto } }
   </style>
 </head>
 <body>
@@ -156,29 +208,50 @@
     <nav id="nav" aria-label="Danh mục công cụ"></nav>
     <button id="recent" title="Dùng gần đây" aria-label="Dùng gần đây" data-icon="terminal"><span>Dùng gần đây</span></button>
   </aside>
-  <header class="top">
-    <button id="menu" data-icon="menu" aria-label="Ẩn hoặc hiện menu"></button>
-    <label class="search" data-icon="search">
-      <input type="search" id="search" placeholder="Tìm công cụ theo tên hoặc số…" aria-label="Tìm trong tất cả công cụ">
-      <kbd>Ctrl K</kbd>
-    </label>
-    <button id="themeToggle" onclick="toggleTheme()" aria-label="Đổi giao diện sáng tối">
-      <span id="themeIcon"></span><span id="themeLabel"></span>
-    </button>
-  </header>
-  <dialog id="reader"></dialog>
-  <button id="up" data-icon="up" hidden title="Về đầu trang" aria-label="Về đầu trang"></button>
-  <div class="wrap">
-    <div class="heading">
-      <h1 id="heading">Tất cả công cụ</h1>
-      <button id="foldAll">Thu gọn tất cả</button>
-    </div>
+  <div class="dock">
+    <header class="top">
+      <button id="menu" data-icon="menu" aria-label="Ẩn hoặc hiện menu"></button>
+      <label class="search" data-icon="search">
+        <input type="search" id="search" placeholder="Tìm công cụ theo tên hoặc số…" aria-label="Tìm trong tất cả công cụ">
+        <kbd>Ctrl K</kbd>
+      </label>
+      <button id="themeToggle" onclick="toggleTheme()" aria-label="Đổi giao diện sáng tối">
+        <span id="themeIcon"></span><span id="themeLabel"></span>
+      </button>
+    </header>
     <div class="quick-tabs" role="group" aria-label="Lọc nhanh">
       <button type="button" data-tab="all">Tất cả</button>
       <button type="button" data-tab="powershell">Công cụ PowerShell</button>
       <button type="button" data-tab="ai">AI Prompts</button>
       <button type="button" data-tab="excel">Excel</button>
       <button type="button" data-tab="jsonV3">JSON Prompt V3.0</button>
+    </div>
+    <section class="toolbar">
+      <div class="range-inputs">
+        <div class="range-field">
+          <label for="startNum">Từ số</label>
+          <input type="number" id="startNum" value="1" min="1" oninput="updateCommands()" />
+        </div>
+        <div class="range-field">
+          <label for="endNum">Đến số</label>
+          <input type="number" id="endNum" value="450" min="1" oninput="updateCommands()" />
+        </div>
+        <span class="summary-pill" id="rangeSummary">450 file (1 – 450)</span>
+      </div>
+      <div class="presets" role="group" aria-label="Chọn nhanh dải số">
+        <button type="button" data-range="1,100">1–100</button>
+        <button type="button" data-range="101,200">101–200</button>
+        <button type="button" data-range="201,300">201–300</button>
+        <button type="button" data-range="1,900" title="Chọn từ 1 đến 900">1–900</button>
+      </div>
+    </section>
+  </div>
+  <dialog id="reader"></dialog>
+  <button id="up" data-icon="up" hidden title="Về đầu trang" aria-label="Về đầu trang"></button>
+  <div class="wrap">
+    <div class="heading">
+      <h1 id="heading">Tất cả công cụ</h1>
+      <button id="foldAll">Thu gọn tất cả</button>
     </div>
     <details class="guide">
       <summary>Mở PowerShell nhanh tại thư mục chứa video</summary>
@@ -188,26 +261,6 @@
         <li>Bấm <strong>Copy</strong> lệnh bên dưới, sang PowerShell bấm <strong>chuột phải</strong> để dán và nhấn <strong>Enter</strong>.</li>
       </ol>
     </details>
-
-    <section class="toolbar">
-      <div class="range-inputs">
-        <div class="range-field">
-          <label for="startNum">Từ số</label>
-          <input type="number" id="startNum" value="1" min="1" oninput="updateCommands()" />
-        </div>
-        <div class="range-field">
-          <label for="endNum">Đến số</label>
-          <input type="number" id="endNum" value="900" min="1" oninput="updateCommands()" />
-        </div>
-        <span class="summary-pill" id="rangeSummary">900 file (1 – 900)</span>
-      </div>
-      <div class="presets" role="group" aria-label="Chọn nhanh dải số">
-        <button type="button" data-range="1,100">1–100</button>
-        <button type="button" data-range="101,200">101–200</button>
-        <button type="button" data-range="201,300">201–300</button>
-        <button type="button" data-range="1,900" title="Dải số mặc định">1–900</button>
-      </div>
-    </section>
 
     <p id="empty" hidden></p>
 
@@ -320,6 +373,7 @@
         <article class="card">
           <div class="card-head">
             <h2 class="card-title">1. Cắt bỏ số thứ tự tải về ở đầu tên file</h2>
+            <span class="badge badge-edit">Đổi tên file</span>
           </div>
           <p class="card-desc">Đổi tên dạng <code class="inline">1 - 820.mp4</code> thành <code class="inline">820.mp4</code>.</p>
           <div class="cmd-box">
@@ -348,6 +402,7 @@
         <article class="card">
           <div class="card-head">
             <h2 class="card-title">3A. Xuất danh sách số bị thiếu ra file thieu.txt</h2>
+            <span class="badge badge-info">Xuất danh sách</span>
           </div>
           <p class="card-desc">Tạo file <code class="inline">thieu.txt</code> ngay trong thư mục hiện tại.</p>
           <div class="cmd-box">
@@ -359,6 +414,7 @@
         <article class="card">
           <div class="card-head">
             <h2 class="card-title">3B. Xem nhanh danh sách số bị thiếu trên màn hình</h2>
+            <span class="badge badge-info">Chỉ liệt kê</span>
           </div>
           <p class="card-desc">In trực tiếp các số đang thiếu ra cửa sổ PowerShell.</p>
           <div class="cmd-box">
@@ -370,6 +426,7 @@
         <article class="card">
           <div class="card-head">
             <h2 class="card-title">5A. Đếm số lượng file ĐÃ CÓ trong khoảng</h2>
+            <span class="badge badge-info">Chỉ kiểm tra</span>
           </div>
           <p class="card-desc">Đếm số file chuẩn đã tồn tại trong dải số đã chọn.</p>
           <div class="cmd-box">
@@ -381,6 +438,7 @@
         <article class="card">
           <div class="card-head">
             <h2 class="card-title">5B. Đếm số lượng file ĐANG THIẾU trong khoảng</h2>
+            <span class="badge badge-info">Chỉ kiểm tra</span>
           </div>
           <p class="card-desc">Đếm tổng số file còn thiếu trong dải số đã chọn.</p>
           <div class="cmd-box">
