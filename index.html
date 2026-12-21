@@ -55,7 +55,7 @@
     .range-field { gap:8px }
     .excel-step { display:flex; align-items:center; gap:8px }
     .excel-step button { white-space:nowrap; padding:6px 9px }
-    #excelNext { color:var(--cyan) }
+    #excelNext, #v3Next { color:var(--cyan) }
     .range-inputs,.del-bar { color:var(--soft); font-size:13px }
     input[type=number] { width:92px; color:var(--ink); font-weight:600 }
     .del-input { flex:1; min-width:120px; color:var(--ink); resize:vertical; min-height:38px }
@@ -138,6 +138,15 @@
     .btn-copy:disabled { opacity:.5 }
     #shade { display:none }
     @media(max-width:900px) { body.drawer #shade { display:block } }
+    #tool13 .export-fields, #tool13 .export-buttons { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin:12px 0 }
+    #tool13 label { display:grid; gap:5px; flex:1 1 155px; min-width:0; color:var(--soft); font-size:13px }
+    #tool13 select { font:inherit; border:1px solid var(--line); background:var(--well); border-radius:7px; padding:7px; min-width:0 }
+    #tool13 :is(input,select,textarea) { color:var(--ink); width:100% }
+    #tool13 textarea { min-height:180px; resize:vertical; font:13px/1.55 Consolas,monospace }
+    #tool13 .queue-badge, #tool13 .status:not(:empty) { color:var(--cyan); background:var(--tint); padding:7px 11px; border-radius:8px; font-size:13px }
+    #tool13 .btn-both { background:#6756d8; color:white }
+    #tool13 .btn-both:hover { background:#7665e6 }
+    #tool13 .btn-clear, #tool13 .status.err { color:var(--rose) }
   </style>
 </head>
 <body>
@@ -168,6 +177,8 @@
       <button type="button" data-tab="all">Tất cả</button>
       <button type="button" data-tab="powershell">Công cụ PowerShell</button>
       <button type="button" data-tab="ai">AI Prompts</button>
+      <button type="button" data-tab="excel">Excel</button>
+      <button type="button" data-tab="jsonV3">JSON Prompt V3.0</button>
     </div>
     <details class="guide">
       <summary>Mở PowerShell nhanh tại thư mục chứa video</summary>
@@ -563,6 +574,100 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         </article>
       </div>
     </div>
+
+    <div class="group-block" data-group="excel">
+      <div class="group-title">Excel</div>
+      <div class="stack">
+        <article class="card" id="tool13">
+          <div class="card-head">
+            <h2 class="card-title">13. Chuyển JSON sang Excel (.xlsx) &amp; CSV (.csv)</h2>
+            <span class="badge badge-info">Offline</span>
+          </div>
+          <p class="card-desc">Dán mảng JSON gồm các mục có trường <code>prompt</code> và <code>seconds</code> (mặc định 6 giây). Chọn Nối thêm để gộp nhiều đợt hoặc tải ngay.</p>
+          <div class="export-fields">
+            <label>Mã dự án<input type="text" id="export-projectCode" value="TMHF"></label>
+            <label>Phạm vi Prompt<input type="text" id="export-fileRange" placeholder="VD: 450-500"></label>
+            <label>Dấu phân cách CSV
+              <select id="export-csvDelimiter">
+                <option value=",">Dấu phẩy ( , )</option>
+                <option value=";">Dấu chấm phẩy ( ; )</option>
+              </select>
+            </label>
+            <span id="export-queueCounter" class="queue-badge" aria-live="polite">📦 Đang lưu tạm: 0 prompt</span>
+          </div>
+          <label>Dán khối mã JSON từ ChatGPT
+            <textarea id="export-jsonInput" spellcheck="false" placeholder="Dán mã JSON vào đây..."></textarea>
+          </label>
+          <div class="export-buttons">
+            <button type="button" id="export-btnAdd" class="btn-add">➕ Nối thêm vào danh sách gộp</button>
+            <button type="button" id="export-btnBoth" class="btn-both">⬇ Tải cả 2 file (.xlsx + .csv)</button>
+            <button type="button" id="export-btnXlsx" class="btn-primary">📊 Chỉ tải Excel (.xlsx)</button>
+            <button type="button" id="export-btnCsv" class="btn-success">📄 Chỉ tải CSV (.csv)</button>
+            <button type="button" id="export-btnClear" class="btn-clear">🗑 Xóa trắng tất cả</button>
+          </div>
+          <div id="export-statusBox" class="status" role="status"></div>
+          <div id="export-summaryBox"></div>
+        </article>
+      </div>
+    </div>
+
+    <div class="group-block" data-group="jsonV3">
+      <div class="group-title">JSON Prompt V3.0</div>
+      <div class="stack">
+        <article class="card prompt-card" id="toolMasterV3">
+          <div class="card-head">
+            <h2 class="card-title">Master Prompt V3.0 — Hướng dẫn dự án (Project Instructions)</h2>
+            <span class="badge badge-info">Prompt AI</span>
+          </div>
+          <p class="card-desc">Dán phần quy tắc này vào Hướng dẫn dự án trong ChatGPT trước khi bắt đầu.<br><a href="./master_v3.txt" target="_blank" rel="noopener noreferrer">Mở file master_v3.txt</a></p>
+          <div class="cmd-box">
+            <div class="cmd-scroll" tabindex="0" aria-label="Nội dung Master Prompt V3.0"><pre id="cmdMasterV3">Đang tải…</pre></div>
+            <button type="button" class="btn-copy" disabled onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+
+        <article class="card prompt-card" id="toolV3Init">
+          <div class="card-head">
+            <h2 class="card-title">V3.0 Bước 1 — Khởi tạo dự án &amp; Khóa hồ sơ nhân vật</h2>
+            <span class="badge badge-info">Prompt AI</span>
+          </div>
+          <p class="card-desc">Gửi lệnh này sau khi tải kịch bản RTF lên dự án.</p>
+          <div class="cmd-box">
+            <div class="cmd-scroll" tabindex="0" aria-label="Lệnh khởi tạo dự án"><pre id="cmdV3Init">GIAI ĐOẠN 1: Dùng Python đọc toàn bộ file kịch bản RTF trong dự án. Lập bảng danh sách tất cả Scene (từ đầu đến hết phim) và khóa hồ sơ chi tiết (FIXED CHARACTER IDENTITY, WARDROBE LOCK theo từng ngày, VOICE LOCK) cho toàn bộ nhân vật.</pre></div>
+            <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+
+        <article class="card prompt-card" id="toolV3Batch">
+          <div class="card-head">
+            <h2 class="card-title">V3.0 Bước 2 — Chạy lô JSON tự động (Mỗi lần +10)</h2>
+            <span class="badge badge-info">Prompt AI</span>
+          </div>
+          <p class="card-desc">Chọn phạm vi prompt sau khi xác nhận hồ sơ nhân vật. Mỗi lần bấm Tiếp theo, cả A và Z đều tăng 10.</p>
+          <div class="range-inputs excel-range">
+            <div class="range-inputs" id="v3Range">
+              <div class="range-field">
+                <label for="v3A">A (bắt đầu)</label>
+                <input type="number" id="v3A" min="1" value="1" required>
+              </div>
+              <div class="range-field">
+                <label for="v3Z">Z (kết thúc)</label>
+                <input type="number" id="v3Z" min="1" value="10" required>
+              </div>
+            </div>
+            <div class="excel-step">
+              <output class="summary-pill" id="v3Count" for="v3A v3Z"></output>
+              <button type="button" id="v3Next">Tiếp theo →</button>
+              <button type="button" id="v3Reset">Reset</button>
+            </div>
+          </div>
+          <div class="cmd-box">
+            <div class="cmd-scroll" tabindex="0" aria-label="Lệnh tạo lô JSON"><pre id="cmdV3Batch" aria-live="polite"></pre></div>
+            <button type="button" class="btn-copy" disabled onclick="copyCommand(this)">Copy</button>
+          </div>
+        </article>
+      </div>
+    </div>
   </div>
 
 
@@ -737,7 +842,8 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       expand:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
       down:'M6 9l6 6 6-6', close:'M5 5l14 14M5 19L19 5',
       image:'M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M15 7h1v1h-1z',
-      sheet:'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
+      jsonV3:'M9 3H7a2 2 0 0 0-2 2v4a3 3 0 0 1-3 3 3 3 0 0 1 3 3v4a2 2 0 0 0 2 2h2M15 3h2a2 2 0 0 1 2 2v4a3 3 0 0 0 3 3 3 3 0 0 0-3 3v4a2 2 0 0 1-2 2h-2',
+      excel:'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
       trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
       up:'M5 12l7-7 7 7M12 5v15'
     };
@@ -750,7 +856,8 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     const favorites = new Set((prefs.getItem('mp4_favorites') || '').split(',').filter(Boolean));
     const search = byId('search');
     const modal = byId('reader');
-    const labels = {all:'Tất cả công cụ',star:'Yêu thích',rename:'Đổi tên & Dọn dẹp',check:'Kiểm tra & Đếm',extra:'File thừa & Lỗi',tools:'Tiện ích bổ sung',ai:'AI Prompt'};
+    const labels = {all:'Tất cả công cụ',star:'Yêu thích',rename:'Đổi tên & Dọn dẹp',check:'Kiểm tra & Đếm',extra:'File thừa & Lỗi',tools:'Tiện ích bổ sung',ai:'AI Prompt',excel:'Excel',jsonV3:'JSON Prompt V3.0'};
+    const nonShellGroups = new Set(['ai','excel','jsonV3']);
     let filter = 'all';
     const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
     const remember = card => prefs.setItem('mp4_last',card.id);
@@ -777,7 +884,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     function refresh() {
       const q = normalize(search.value.trim());
       const matches = (card,key) => {
-        if (key === 'powershell') return card.dataset.group !== 'ai';
+        if (key === 'powershell') return !nonShellGroups.has(card.dataset.group);
         if (key === 'star') return favorites.has(card.id);
         return key === 'all' || card.dataset.group === key;
       };
@@ -790,7 +897,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       });
       for (const card of cards) {
         const found = /^\d+[ab]?$/.test(q)
-          ? card.dataset.number === q || card.dataset.number.match(/\d+/)[0] === q
+          ? card.dataset.number === q || card.dataset.number.match(/^\d+/)?.[0] === q
           : card.dataset.search.includes(q);
         card.hidden = q ? !found : !matches(card,filter);
       }
@@ -800,7 +907,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       byId('empty').hidden = cards.some(c=>!c.hidden);
       byId('empty').textContent = q ? 'Không tìm thấy công cụ phù hợp.' : 'Bấm ngôi sao trên thẻ để thêm vào Yêu thích.';
       document.querySelector('.toolbar').hidden = !cards.some(c=>!c.hidden && /^tool[03458]/.test(c.id));
-      document.querySelector('.guide').hidden = !!q || filter==='ai';
+      document.querySelector('.guide').hidden = !!q || nonShellGroups.has(filter);
     }
     function updateFoldLabel() {
       byId('foldAll').hidden = !cards.some(c=>!c.hidden);
@@ -813,12 +920,12 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     }
     for (const card of cards) {
       const title = card.querySelector('h2');
-      const number = card.id === 'tool7b' ? '7b' : title.textContent.split('.')[0].toLowerCase();
+      const number = card.id === 'tool7b' ? '7b' : (title.textContent.match(/^\d+[ab]?(?=\.)/i)?.[0] || '').toLowerCase();
       card.dataset.number = number;
       card.id ||= 'tool'+number;
       card.dataset.group = card.closest('.group-block').dataset.group;
       card.dataset.search = normalize(title.textContent+' '+card.querySelector('.card-desc').textContent+' '+labels[card.dataset.group]);
-      const glyph = card.querySelector('.badge-danger') ? 'trash' : ({11:'sheet',12:'image'})[number] || card.dataset.group;
+      const glyph = card.querySelector('.badge-danger') ? 'trash' : ({11:'excel',12:'image'})[number] || card.dataset.group;
       const label = title.textContent;
       title.innerHTML = '<button class="fold">'+icon(glyph)+'<span></span></button>';
       title.querySelector('span').textContent = label;
@@ -875,10 +982,10 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       title.querySelector('button').onclick = toggle;
       action('down','Thu gọn hoặc mở thẻ',toggle).className='chevron';
       const copy = card.querySelector('.btn-copy');
-      actions.append(copy);
+      if (copy) actions.append(copy);
       const cancel = card.querySelector('#cancelShutdown');
       if (cancel) actions.append(cancel);
-      copy.addEventListener('click',()=>remember(card));
+      copy?.addEventListener('click',()=>remember(card));
       fold(card,number === '10' || number === '11');
     }
     groups.forEach(g=>g.querySelector('.group-title').insertAdjacentHTML('afterbegin',icon(g.dataset.group)));
@@ -927,10 +1034,45 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     };
     refresh();
 
+    function initV3Batch() {
+      const start = byId('v3A');
+      const end = byId('v3Z');
+      const next = byId('v3Next');
+      const copy = byId('toolV3Batch').querySelector('.btn-copy');
+      const preview = byId('cmdV3Batch');
+      const pad = n => String(n).padStart(3, '0');
+
+      function render() {
+        const a = start.valueAsNumber;
+        const z = end.valueAsNumber;
+        const valid = [a,z].every(n => Number.isSafeInteger(n) && n > 0) && a <= z;
+        copy.disabled = !valid;
+        next.disabled = !valid || !Number.isSafeInteger(z + 10);
+        byId('v3Count').textContent = valid ? (z - a + 1) + ' prompt' : 'Nhập số nguyên 1 ≤ A ≤ Z';
+        preview.textContent = valid ? `GIAI ĐOẠN 2: Viết mới từ PROMPT ${pad(a)} đến PROMPT ${pad(z)} theo đúng kịch bản RTF và hồ sơ nhân vật đã khóa. Trả về DUY NHẤT 1 khối mã JSON V3.0.` : '';
+      }
+
+      start.addEventListener('input', render);
+      end.addEventListener('input', render);
+      next.onclick = () => {
+        start.valueAsNumber += 10;
+        end.valueAsNumber += 10;
+        render();
+      };
+      byId('v3Reset').onclick = () => {
+        start.value = start.defaultValue;
+        end.value = end.defaultValue;
+        render();
+      };
+      render();
+    }
+
     function loadPrompt(card) {
       const preview = card.querySelector('pre');
       const copy = card.querySelector('.btn-copy');
-      const key = card.querySelector('.card-desc a').getAttribute('href').slice(2, -4);
+      const link = card.querySelector('.card-desc a');
+      if (!link) return;
+      const key = link.getAttribute('href').slice(2, -4);
       const template = window.PROMPTS_DATA?.[key]?.replace(/\r\n?/g, '\n');
       if (!template?.trim()) {
         preview.textContent = 'Thiếu dữ liệu. Hãy chạy node build-prompts.cjs và tải lại trang.';
@@ -1095,7 +1237,262 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
 
     applyTheme(prefs.getItem('ps_mp4_theme') || 'dark');
     updateCommands();
+    initV3Batch();
     document.querySelectorAll('.prompt-card, #tool7b').forEach(loadPrompt);
+  </script>
+  <script>
+    (() => {
+      var accumulatedData = new Array();
+      function el(id) { return document.getElementById('export-' + id); }
+
+      function showStatus(msg, isError) {
+        var box = el('statusBox');
+        box.textContent = msg;
+        box.className = 'status ' + (isError ? 'err' : 'ok');
+      }
+
+      function detectRange(data) {
+        if (data.length > 0) {
+          var m1 = String(data.at(0).prompt || '').match(/PROMPT\s+(\d+)/i);
+          var m2 = String(data.at(-1).prompt || '').match(/PROMPT\s+(\d+)/i);
+          if (m1 && m2) return m1.at(1) + '-' + m2.at(1);
+        }
+        return '1-' + data.length;
+      }
+
+      function updateBadge() {
+        if (accumulatedData.length === 0) {
+          el('queueCounter').textContent = '📦 Đang lưu tạm: 0 prompt';
+        } else {
+          el('queueCounter').textContent = '📦 Đã gộp: ' + accumulatedData.length + ' prompt (' + detectRange(accumulatedData) + ')';
+        }
+      }
+
+      function parseJson(raw) {
+        var text = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        var parsed;
+        try { parsed = JSON.parse(text); }
+        catch { throw new Error('JSON chưa hợp lệ. Kiểm tra dấu ngoặc, dấu phẩy và dấu nháy kép.'); }
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('Dữ liệu phải là mảng JSON hợp lệ.');
+        }
+        return parsed.map((item, i) => {
+          if (typeof item?.prompt !== 'string' || !item.prompt.trim())
+            throw new Error('Mục ' + (i+1) + ' thiếu nội dung prompt.');
+          const seconds = Number(item.seconds ?? 6) || 6;
+          if (!Number.isFinite(seconds)) throw new Error('Số giây không hợp lệ ở mục ' + (i+1));
+          return {prompt: item.prompt, seconds};
+        });
+      }
+
+      function downloadBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+      }
+
+      function escXml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      var crcTable = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[n] = c;
+      }
+
+      function crc32(buf) {
+        var crc = 0xFFFFFFFF;
+        for (var i = 0; i < buf.length; i++) crc = (crc >>> 8) ^ crcTable.at((crc ^ buf.at(i)) & 0xFF);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function createZip(files) {
+        var encoder = new TextEncoder();
+        var parts = new Array();
+        var centralDir = new Array();
+        var offset = 0;
+
+        for (var i = 0; i < files.length; i++) {
+          var f = files.at(i);
+          var nameBytes = encoder.encode(f.name);
+          var dataBytes = encoder.encode(f.content);
+          var crc = crc32(dataBytes);
+
+          var lh = new Uint8Array(30 + nameBytes.length);
+          var lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lh.set(nameBytes, 30);
+          parts.push(lh, dataBytes);
+
+          var cd = new Uint8Array(46 + nameBytes.length);
+          var cv = new DataView(cd.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          cd.set(nameBytes, 46);
+          centralDir.push(cd);
+
+          offset += lh.length + dataBytes.length;
+        }
+
+        var cdSize = 0;
+        for (var j = 0; j < centralDir.length; j++) cdSize += centralDir.at(j).length;
+
+        var eocd = new Uint8Array(22);
+        var ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, cdSize, true);
+        ev.setUint32(16, offset, true);
+
+        var allParts = parts.concat(centralDir).concat(new Array(eocd));
+        return new Blob(allParts, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      }
+
+      function tag(name, attrs, inner) {
+        return '<' + name + (attrs ? ' ' + attrs : '') + (inner !== undefined ? '>' + inner + '</' + name + '>' : '/>');
+      }
+
+      function generateXlsx(data) {
+        var xHead = String.fromCharCode(60) + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + String.fromCharCode(62);
+        var nsMain = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+        var nsRel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+        var nsPkg = 'http://schemas.openxmlformats.org/package/2006/relationships';
+        var nsTypes = 'http://schemas.openxmlformats.org/package/2006/content-types';
+
+        var rows = new Array();
+        rows.push(tag('row', 'r="1" ht="25" customHeight="1"',
+          tag('c', 'r="A1" s="1" t="inlineStr"', tag('is', '', tag('t', '', 'prompt'))) +
+          tag('c', 'r="B1" s="1" t="inlineStr"', tag('is', '', tag('t', '', 'seconds')))
+        ));
+
+        for (var i = 0; i < data.length; i++) {
+          var item = data.at(i);
+          var r = i + 2;
+          if (item.prompt.length > 32767 || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(item.prompt))
+            throw new Error('Prompt thứ ' + (i+1) + ' quá dài hoặc chứa ký tự Excel không hỗ trợ. Hãy tải CSV.');
+          var p = escXml(item.prompt);
+          var s = Number(item.seconds) || 6;
+          rows.push(tag('row', 'r="' + r + '" ht="22" customHeight="1"',
+            tag('c', 'r="A' + r + '" s="2" t="inlineStr"', tag('is', '', tag('t', 'xml:space="preserve"', p))) +
+            tag('c', 'r="B' + r + '" s="3"', tag('v', '', String(s)))
+          ));
+        }
+
+        var sheetXml = xHead + tag('worksheet', 'xmlns="' + nsMain + '"',
+          tag('sheetViews', '', tag('sheetView', 'workbookViewId="0"', tag('pane', 'ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"'))) +
+          tag('sheetFormatPr', 'defaultRowHeight="22" customHeight="1"') +
+          tag('cols', '', tag('col', 'min="1" max="1" width="35" customWidth="1"') + tag('col', 'min="2" max="2" width="12" customWidth="1"')) +
+          tag('sheetData', '', rows.join(''))
+        );
+
+        var stylesXml = xHead + tag('styleSheet', 'xmlns="' + nsMain + '"',
+          tag('fonts', 'count="2"',
+            tag('font', '', tag('sz', 'val="11"') + tag('name', 'val="Calibri"')) +
+            tag('font', '', tag('b') + tag('sz', 'val="11"') + tag('color', 'rgb="FFFFFFFF"') + tag('name', 'val="Calibri"'))
+          ) +
+          tag('fills', 'count="3"',
+            tag('fill', '', tag('patternFill', 'patternType="none"')) +
+            tag('fill', '', tag('patternFill', 'patternType="gray125"')) +
+            '<fill><patternFill patternType="solid"><fgColor rgb="FF164E63"/></patternFill></fill>'
+          ) +
+          '<borders count="1"><border/></borders>' +
+          '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+          '<cellXfs count="4"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/>' +
+          '<xf xfId="0"/><xf xfId="0" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs>' +
+          '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+        );
+        const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+        const types = xHead + tag('Types', 'xmlns="' + nsTypes + '"',
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/xl/workbook.xml" ContentType="' + mime + 'sheet.main+xml"/>' +
+          '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + mime + 'worksheet+xml"/>' +
+          '<Override PartName="/xl/styles.xml" ContentType="' + mime + 'styles+xml"/>');
+        function relationships(entries) {
+          return xHead + tag('Relationships', 'xmlns="' + nsPkg + '"',
+            entries.map(([type,target], i) => tag('Relationship',
+              'Id="rId' + (i+1) + '" Type="' + nsRel + '/' + type + '" Target="' + target + '"')).join(''));
+        }
+        return createZip([
+          {name:'[Content_Types].xml', content:types},
+          {name:'_rels/.rels', content:relationships([['officeDocument','xl/workbook.xml']])},
+          {name:'xl/workbook.xml', content:xHead + tag('workbook', 'xmlns="' + nsMain + '" xmlns:r="' + nsRel + '"',
+            '<sheets><sheet name="Prompts" sheetId="1" r:id="rId1"/></sheets>')},
+          {name:'xl/_rels/workbook.xml.rels', content:relationships([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']])},
+          {name:'xl/worksheets/sheet1.xml', content:sheetXml},
+          {name:'xl/styles.xml', content:stylesXml}
+        ]);
+      }
+
+      function generateCsv(data) {
+        const sep = el('csvDelimiter').value;
+        const lines = data.map(({prompt, seconds}) => '"' + prompt.replace(/"/g, '""') + '"' + sep + seconds);
+        return new Blob(['\uFEFFprompt', sep, 'seconds\r\n', lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+      }
+
+      const input = el('jsonInput');
+      function bind(id, action) {
+        el(id).addEventListener('click', () => {
+          try { action(); remember(input.closest('.card')); }
+          catch (err) { showStatus(err.message, true); }
+        });
+      }
+      bind('btnAdd', () => {
+        if (!input.value.trim()) throw new Error('Hãy dán JSON trước khi nối.');
+        const batch = parseJson(input.value);
+        accumulatedData = accumulatedData.concat(batch);
+        input.value = '';
+        updateBadge();
+        showStatus('Đã nối thêm ' + batch.length + ' prompt.');
+      });
+      function exportFiles(formats) {
+        const data = input.value.trim() ? accumulatedData.concat(parseJson(input.value)) : accumulatedData;
+        if (!data.length) throw new Error('Chưa có dữ liệu để tải. Hãy dán JSON vào ô phía trên.');
+        const base = [el('projectCode').value.trim(), el('fileRange').value.trim() || detectRange(data)]
+          .filter(Boolean).join('_').replace(/[\\/:*?"<>|]/g, '_');
+        for (const ext of formats) {
+          downloadBlob(ext === 'xlsx' ? generateXlsx(data) : generateCsv(data), base + '.' + ext);
+        }
+        showStatus('Đã yêu cầu tải ' + formats.join(' và ') + ' (' + data.length + ' prompt).' +
+          (formats.length === 2 ? ' Nếu chỉ nhận một file, hãy cho phép tải nhiều tệp hoặc bấm nút tải riêng.' : ''));
+      }
+      bind('btnBoth', () => exportFiles(['xlsx','csv']));
+      bind('btnXlsx', () => exportFiles(['xlsx']));
+      bind('btnCsv', () => exportFiles(['csv']));
+      bind('btnClear', () => {
+        accumulatedData = [];
+        input.value = '';
+        el('fileRange').value = '';
+        updateBadge();
+        showStatus('Đã xóa nội dung và danh sách gộp.');
+      });
+    })();
   </script>
 </body>
 </html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>JSON to Excel & CSV Converter</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 24px; }
+    .container { max-width: 960px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    h1 { margin-top: 0; font-size: 22px; color: #164E63; }
+    .controls { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+    .input-group { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 13px; font-weight: 600; color: #475569; }
+    input, select { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    textarea { width: 100%; height: 240px; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: Consolas, monospace; font-size: 13px; }
+    .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: #fff; }
+    .btn-add { background: #0f766e; }
+    .btn-both { background: #2563eb; }
+    .btn-primary { background: #164E63; }
+    .btn-success { background: #059669; }
+    .btn-clear { background: #e2e8f0; color: #334155; margin-left: auto; }
+    .queue-badge { background: #e0f2fe; color: #0369a1; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    .status { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 14px; display: none; }
+    .status.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .status.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .summary { margin-top: 12px; font-size: 13px; color: #475569; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>⚡ Chuyển JSON sang Excel (.xlsx) & CSV (.csv) — Offline</h1>
+  <div class="controls">
+    <div class="input-group">
+      <label>Mã dự án</label>
+      <input type="text" id="projectCode" value="TMHF">
+    </div>
+    <div class="input-group">
+      <label>Phạm vi Prompt</label>
+      <input type="text" id="fileRange" placeholder="VD: 450-500">
+    </div>
+    <div class="input-group">
+      <label>Dấu phân cách CSV</label>
+      <select id="csvDelimiter">
+        <option value=",">Dấu phẩy ( , )</option>
+        <option value=";">Dấu chấm phẩy ( ; )</option>
+      </select>
+    </div>
+    <div class="input-group" style="margin-left:auto; align-self:flex-end;">
+      <span id="queueCounter" class="queue-badge">📦 Đang lưu tạm: 0 prompt</span>
+    </div>
+  </div>
+  <label style="display:block; margin-bottom:6px;">Dán khối mã JSON từ ChatGPT vào đây:</label>
+  <textarea id="jsonInput" placeholder="Dán mã JSON vào đây..."></textarea>
+  <div class="actions">
+    <button type="button" id="btnAdd" class="btn-add">➕ Nối thêm vào danh sách gộp</button>
+    <button type="button" id="btnBoth" class="btn-both">⬇ Tải cả 2 file (.xlsx + .csv)</button>
+    <button type="button" id="btnXlsx" class="btn-primary">📊 Chỉ tải Excel (.xlsx)</button>
+    <button type="button" id="btnCsv" class="btn-success">📄 Chỉ tải CSV (.csv)</button>
+    <button type="button" id="btnClear" class="btn-clear">🗑 Xóa trắng tất cả</button>
+  </div>
+  <div id="statusBox" class="status"></div>
+  <div id="summaryBox" class="summary"></div>
+</div>
+<script>
+window.onload = function() {
+  var accumulatedData = new Array();
+  function el(id) { return document.getElementById(id); }
+
+  function showStatus(msg, isError) {
+    var box = el('statusBox');
+    box.textContent = msg;
+    box.className = 'status ' + (isError ? 'err' : 'ok');
+  }
+
+  function detectRange(data) {
+    if (data.length > 0) {
+      var m1 = String(data.at(0).prompt || '').match(/PROMPT\s+(\d+)/i);
+      var m2 = String(data.at(-1).prompt || '').match(/PROMPT\s+(\d+)/i);
+      if (m1 && m2) return m1.at(1) + '-' + m2.at(1);
+    }
+    return '1-' + data.length;
+  }
+
+  function updateBadge() {
+    if (accumulatedData.length === 0) {
+      el('queueCounter').textContent = '📦 Đang lưu tạm: 0 prompt';
+    } else {
+      el('queueCounter').textContent = '📦 Đã gộp: ' + accumulatedData.length + ' prompt (' + detectRange(accumulatedData) + ')';
+    }
+  }
+
+  function parseJson(raw) {
+    var text = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    var parsed;
+    try { parsed = JSON.parse(text); }
+    catch { throw new Error('JSON chưa hợp lệ. Kiểm tra dấu ngoặc, dấu phẩy và dấu nháy kép.'); }
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      throw new Error('Dữ liệu phải là mảng JSON hợp lệ.');
+    }
+    return parsed.map((item, i) => {
+      if (typeof item?.prompt !== 'string' || !item.prompt.trim())
+        throw new Error('Mục ' + (i+1) + ' thiếu nội dung prompt.');
+      const seconds = Number(item.seconds ?? 6) || 6;
+      if (!Number.isFinite(seconds)) throw new Error('Số giây không hợp lệ ở mục ' + (i+1));
+      return {prompt: item.prompt, seconds};
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function escXml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  var crcTable = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    crcTable[n] = c;
+  }
+
+  function crc32(buf) {
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < buf.length; i++) crc = (crc >>> 8) ^ crcTable.at((crc ^ buf.at(i)) & 0xFF);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function createZip(files) {
+    var encoder = new TextEncoder();
+    var parts = new Array();
+    var centralDir = new Array();
+    var offset = 0;
+
+    for (var i = 0; i < files.length; i++) {
+      var f = files.at(i);
+      var nameBytes = encoder.encode(f.name);
+      var dataBytes = encoder.encode(f.content);
+      var crc = crc32(dataBytes);
+
+      var lh = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataBytes.length, true);
+      lv.setUint32(22, dataBytes.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lh.set(nameBytes, 30);
+      parts.push(lh, dataBytes);
+
+      var cd = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      centralDir.push(cd);
+
+      offset += lh.length + dataBytes.length;
+    }
+
+    var cdSize = 0;
+    for (var j = 0; j < centralDir.length; j++) cdSize += centralDir.at(j).length;
+
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+
+    var allParts = parts.concat(centralDir).concat(new Array(eocd));
+    return new Blob(allParts, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  function tag(name, attrs, inner) {
+    return '<' + name + (attrs ? ' ' + attrs : '') + (inner !== undefined ? '>' + inner + '</' + name + '>' : '/>');
+  }
+
+  function generateXlsx(data) {
+    var xHead = String.fromCharCode(60) + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + String.fromCharCode(62);
+    var nsMain = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    var nsRel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    var nsPkg = 'http://schemas.openxmlformats.org/package/2006/relationships';
+    var nsTypes = 'http://schemas.openxmlformats.org/package/2006/content-types';
+
+    var rows = new Array();
+    rows.push(tag('row', 'r="1" ht="25" customHeight="1"',
+      tag('c', 'r="A1" s="1" t="inlineStr"', tag('is', '', tag('t', '', 'prompt'))) +
+      tag('c', 'r="B1" s="1" t="inlineStr"', tag('is', '', tag('t', '', 'seconds')))
+    ));
+
+    for (var i = 0; i < data.length; i++) {
+      var item = data.at(i);
+      var r = i + 2;
+      if (item.prompt.length > 32767 || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(item.prompt))
+        throw new Error('Prompt thứ ' + (i+1) + ' quá dài hoặc chứa ký tự Excel không hỗ trợ. Hãy tải CSV.');
+      var p = escXml(item.prompt);
+      var s = Number(item.seconds) || 6;
+      rows.push(tag('row', 'r="' + r + '" ht="22" customHeight="1"',
+        tag('c', 'r="A' + r + '" s="2" t="inlineStr"', tag('is', '', tag('t', 'xml:space="preserve"', p))) +
+        tag('c', 'r="B' + r + '" s="3"', tag('v', '', String(s)))
+      ));
+    }
+
+    var sheetXml = xHead + tag('worksheet', 'xmlns="' + nsMain + '"',
+      tag('sheetViews', '', tag('sheetView', 'workbookViewId="0"', tag('pane', 'ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"'))) +
+      tag('sheetFormatPr', 'defaultRowHeight="22" customHeight="1"') +
+      tag('cols', '', tag('col', 'min="1" max="1" width="35" customWidth="1"') + tag('col', 'min="2" max="2" width="12" customWidth="1"')) +
+      tag('sheetData', '', rows.join(''))
+    );
+
+    var stylesXml = xHead + tag('styleSheet', 'xmlns="' + nsMain + '"',
+      tag('fonts', 'count="2"',
+        tag('font', '', tag('sz', 'val="11"') + tag('name', 'val="Calibri"')) +
+        tag('font', '', tag('b') + tag('sz', 'val="11"') + tag('color', 'rgb="FFFFFFFF"') + tag('name', 'val="Calibri"'))
+      ) +
+      tag('fills', 'count="3"',
+        tag('fill', '', tag('patternFill', 'patternType="none"')) +
+        tag('fill', '', tag('patternFill', 'patternType="gray125"')) +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF164E63"/></patternFill></fill>'
+      ) +
+      '<borders count="1"><border/></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="4"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/>' +
+      '<xf xfId="0"/><xf xfId="0" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+    );
+    const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+    const types = xHead + tag('Types', 'xmlns="' + nsTypes + '"',
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="' + mime + 'sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + mime + 'worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="' + mime + 'styles+xml"/>');
+    function relationships(entries) {
+      return xHead + tag('Relationships', 'xmlns="' + nsPkg + '"',
+        entries.map(([type,target], i) => tag('Relationship',
+          'Id="rId' + (i+1) + '" Type="' + nsRel + '/' + type + '" Target="' + target + '"')).join(''));
+    }
+    return createZip([
+      {name:'[Content_Types].xml', content:types},
+      {name:'_rels/.rels', content:relationships([['officeDocument','xl/workbook.xml']])},
+      {name:'xl/workbook.xml', content:xHead + tag('workbook', 'xmlns="' + nsMain + '" xmlns:r="' + nsRel + '"',
+        '<sheets><sheet name="Prompts" sheetId="1" r:id="rId1"/></sheets>')},
+      {name:'xl/_rels/workbook.xml.rels', content:relationships([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']])},
+      {name:'xl/worksheets/sheet1.xml', content:sheetXml},
+      {name:'xl/styles.xml', content:stylesXml}
+    ]);
+  }
+
+  function generateCsv(data) {
+    const sep = el('csvDelimiter').value;
+    const lines = data.map(({prompt, seconds}) => '"' + prompt.replace(/"/g, '""') + '"' + sep + seconds);
+    return new Blob(['\uFEFFprompt', sep, 'seconds\r\n', lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  }
+
+  const input = el('jsonInput');
+  function bind(id, action) {
+    el(id).addEventListener('click', () => {
+      try { action(); }
+      catch (err) { showStatus(err.message, true); }
+    });
+  }
+  bind('btnAdd', () => {
+    if (!input.value.trim()) throw new Error('Hãy dán JSON trước khi nối.');
+    const batch = parseJson(input.value);
+    accumulatedData = accumulatedData.concat(batch);
+    input.value = '';
+    updateBadge();
+    showStatus('Đã nối thêm ' + batch.length + ' prompt.');
+  });
+  function exportFiles(formats) {
+    const data = input.value.trim() ? accumulatedData.concat(parseJson(input.value)) : accumulatedData;
+    if (!data.length) throw new Error('Chưa có dữ liệu để tải. Hãy dán JSON vào ô phía trên.');
+    const base = [el('projectCode').value.trim(), el('fileRange').value.trim() || detectRange(data)]
+      .filter(Boolean).join('_').replace(/[\\/:*?"<>|]/g, '_');
+    for (const ext of formats) {
+      downloadBlob(ext === 'xlsx' ? generateXlsx(data) : generateCsv(data), base + '.' + ext);
+    }
+    showStatus('Đã yêu cầu tải ' + formats.join(' và ') + ' (' + data.length + ' prompt).' +
+      (formats.length === 2 ? ' Nếu chỉ nhận một file, hãy cho phép tải nhiều tệp hoặc bấm nút tải riêng.' : ''));
+  }
+  bind('btnBoth', () => exportFiles(['xlsx','csv']));
+  bind('btnXlsx', () => exportFiles(['xlsx']));
+  bind('btnCsv', () => exportFiles(['csv']));
+  bind('btnClear', () => {
+    accumulatedData = [];
+    input.value = '';
+    el('fileRange').value = '';
+    updateBadge();
+    showStatus('Đã xóa nội dung và danh sách gộp.');
+  });
+};
+</script>
+</body>
+</html>

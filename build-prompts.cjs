@@ -1,7 +1,7 @@
 // Run node build-prompts.cjs after editing any of the source files.
 const fs = require('node:fs');
 const path = require('node:path');
-const keys = ['excel', 'check_rtf', 'code_block_prompt', 'nv_prompt', 'keep_awake_shutdown'];
+const keys = ['master_v3', 'excel', 'check_rtf', 'code_block_prompt', 'nv_prompt', 'keep_awake_shutdown'];
 const data = {};
 for (const key of keys) {
   const text = fs.readFileSync(path.join(__dirname, key + '.txt'), 'utf8').replace(/^\uFEFF/, '');
