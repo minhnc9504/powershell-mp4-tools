@@ -691,7 +691,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
           </div>
           <p class="card-desc">Gửi lệnh này sau khi tải kịch bản RTF lên dự án.</p>
           <div class="cmd-box">
-            <div class="cmd-scroll" tabindex="0" aria-label="Lệnh khởi tạo dự án"><pre id="cmdV3Init">GIAI ĐOẠN 1: Dùng Python đọc toàn bộ file kịch bản RTF trong dự án. Lập bảng danh sách tất cả Scene (từ đầu đến hết phim) và khóa hồ sơ chi tiết (FIXED CHARACTER IDENTITY, WARDROBE LOCK theo từng ngày, VOICE LOCK) cho toàn bộ nhân vật.</pre></div>
+            <div class="cmd-scroll" tabindex="0" aria-label="Lệnh khởi tạo dự án"><pre id="cmdV3Init">Dùng Python đọc toàn bộ file kịch bản RTF trong dự án. Lập bảng danh sách tất cả Scene (từ đầu đến hết phim) và khóa hồ sơ chi tiết (FIXED CHARACTER IDENTITY, WARDROBE LOCK theo từng ngày, VOICE LOCK) cho toàn bộ nhân vật.</pre></div>
             <button type="button" class="btn-copy" onclick="copyCommand(this)">Copy</button>
           </div>
         </article>
@@ -1107,7 +1107,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         copy.disabled = !valid;
         next.disabled = !valid || !Number.isSafeInteger(z + 10);
         byId('v3Count').textContent = valid ? (z - a + 1) + ' prompt' : 'Nhập số nguyên 1 ≤ A ≤ Z';
-        preview.textContent = valid ? `GIAI ĐOẠN 2: Viết mới từ PROMPT ${pad(a)} đến PROMPT ${pad(z)} theo đúng kịch bản RTF và hồ sơ nhân vật đã khóa. Trả về DUY NHẤT 1 khối mã JSON V3.0.` : '';
+        preview.textContent = valid ? `Viết mới từ PROMPT ${pad(a)} đến PROMPT ${pad(z)} theo đúng kịch bản RTF và hồ sơ nhân vật đã khóa. Trả về DUY NHẤT 1 khối mã JSON V3.0.` : '';
       }
 
       start.addEventListener('input', render);
