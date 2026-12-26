@@ -66,6 +66,8 @@
     .excel-step { display:flex; align-items:center; gap:8px }
     .excel-step button { white-space:nowrap; padding:6px 9px }
     #excelNext, #v3Next { color:var(--cyan) }
+    #v3Presets { display:inline-flex; gap:4px; flex-wrap:wrap }
+    #v3Presets button[aria-pressed="true"] { color:var(--cyan); outline:2px solid var(--cyan); outline-offset:-2px }
     .range-inputs,.del-bar { color:var(--soft); font-size:13px }
     input[type=number] { width:82px; font-family:var(--mono); color:var(--ink); font-weight:600 }
     .del-input { flex:1; min-width:120px; color:var(--ink); resize:vertical; min-height:38px }
@@ -698,10 +700,10 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
 
         <article class="card prompt-card" id="toolV3Batch">
           <div class="card-head">
-            <h2 class="card-title">V3.0 Bước 2 — Chạy lô JSON tự động (Mỗi lần +10)</h2>
+            <h2 class="card-title">V3.0 Bước 2 — Chạy lô JSON tự động (Tùy chỉnh bước nhảy)</h2>
             <span class="badge badge-info">Prompt AI</span>
           </div>
-          <p class="card-desc">Chọn phạm vi prompt sau khi xác nhận hồ sơ nhân vật. Mỗi lần bấm Tiếp theo, cả A và Z đều tăng 10.</p>
+          <p class="card-desc">Chọn hoặc tự nhập số lượng prompt mỗi lô. Mỗi lần bấm Tiếp theo, phạm vi sẽ tự động nối tiếp theo đúng bước nhảy.</p>
           <div class="range-inputs excel-range">
             <div class="range-inputs" id="v3Range">
               <div class="range-field">
@@ -712,8 +714,17 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
                 <label for="v3Z">Z (kết thúc)</label>
                 <input type="number" id="v3Z" min="1" value="10" required>
               </div>
+              <div class="range-field">
+                <label for="v3Step">Bước nhảy</label>
+                <input type="number" id="v3Step" min="1" value="10" required>
+              </div>
             </div>
             <div class="excel-step">
+              <span id="v3Presets" aria-label="Chọn nhanh bước nhảy">
+                <button type="button" data-step="10" aria-pressed="true">10</button>
+                <button type="button" data-step="30" aria-pressed="false">30</button>
+                <button type="button" data-step="50" aria-pressed="false">50</button>
+              </span>
               <output class="summary-pill" id="v3Count" for="v3A v3Z"></output>
               <button type="button" id="v3Next">Tiếp theo →</button>
               <button type="button" id="v3Reset">Reset</button>
@@ -1095,6 +1106,8 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     function initV3Batch() {
       const start = byId('v3A');
       const end = byId('v3Z');
+      const step = byId('v3Step');
+      const presets = [...byId('v3Presets').querySelectorAll('button')];
       const next = byId('v3Next');
       const copy = byId('toolV3Batch').querySelector('.btn-copy');
       const preview = byId('cmdV3Batch');
@@ -1103,24 +1116,42 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       function render() {
         const a = start.valueAsNumber;
         const z = end.valueAsNumber;
-        const valid = [a,z].every(n => Number.isSafeInteger(n) && n > 0) && a <= z;
+        const size = step.valueAsNumber;
+        const valid = [a,z,size].every(n => Number.isSafeInteger(n) && n > 0) && a <= z && z - a + 1 === size;
         copy.disabled = !valid;
-        next.disabled = !valid || !Number.isSafeInteger(z + 10);
-        byId('v3Count').textContent = valid ? (z - a + 1) + ' prompt' : 'Nhập số nguyên 1 ≤ A ≤ Z';
+        next.disabled = !valid || !Number.isSafeInteger(z + size);
+        presets.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.step) === size)));
+        byId('v3Count').textContent = valid ? (z - a + 1) + ' prompt' : 'Nhập số nguyên hợp lệ cho A, Z và bước nhảy';
         preview.textContent = valid ? `Viết mới từ PROMPT ${pad(a)} đến PROMPT ${pad(z)} theo đúng kịch bản RTF và hồ sơ nhân vật đã khóa. Trả về DUY NHẤT 1 khối mã JSON V3.0.` : '';
       }
 
-      start.addEventListener('input', render);
-      end.addEventListener('input', render);
-      next.onclick = () => {
-        start.valueAsNumber += 10;
-        end.valueAsNumber += 10;
+      function updateEnd() {
+        const a = start.valueAsNumber;
+        const size = step.valueAsNumber;
+        const z = a + size - 1;
+        if ([a,size,z].every(n => Number.isSafeInteger(n) && n > 0)) end.value = z;
+        else end.value = '';
         render();
+      }
+      start.addEventListener('input', updateEnd);
+      step.addEventListener('input', updateEnd);
+      end.addEventListener('input', () => {
+        const a = start.valueAsNumber;
+        const z = end.valueAsNumber;
+        if ([a,z].every(n => Number.isSafeInteger(n) && n > 0) && z >= a) step.value = z - a + 1;
+        render();
+      });
+      presets.forEach(button => button.addEventListener('click', () => {
+        step.value = button.dataset.step;
+        updateEnd();
+      }));
+      next.onclick = () => {
+        start.value = end.valueAsNumber + 1;
+        updateEnd();
       };
       byId('v3Reset').onclick = () => {
-        start.value = start.defaultValue;
-        end.value = end.defaultValue;
-        render();
+        start.value = 1;
+        updateEnd();
       };
       render();
     }
