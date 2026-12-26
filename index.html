@@ -726,6 +726,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
                 <button type="button" data-step="50" aria-pressed="false">50</button>
               </span>
               <output class="summary-pill" id="v3Count" for="v3A v3Z"></output>
+              <button type="button" id="v3Previous">← Quay lại</button>
               <button type="button" id="v3Next">Tiếp theo →</button>
               <button type="button" id="v3Reset">Reset</button>
             </div>
@@ -1109,6 +1110,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       const step = byId('v3Step');
       const presets = [...byId('v3Presets').querySelectorAll('button')];
       const next = byId('v3Next');
+      const previous = byId('v3Previous');
       const copy = byId('toolV3Batch').querySelector('.btn-copy');
       const preview = byId('cmdV3Batch');
       const pad = n => String(n).padStart(3, '0');
@@ -1119,6 +1121,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         const size = step.valueAsNumber;
         const valid = [a,z,size].every(n => Number.isSafeInteger(n) && n > 0) && a <= z && z - a + 1 === size;
         copy.disabled = !valid;
+        previous.disabled = !valid || a <= 1;
         next.disabled = !valid || !Number.isSafeInteger(z + size);
         presets.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.step) === size)));
         byId('v3Count').textContent = valid ? (z - a + 1) + ' prompt' : 'Nhập số nguyên hợp lệ cho A, Z và bước nhảy';
@@ -1145,6 +1148,10 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         step.value = button.dataset.step;
         updateEnd();
       }));
+      previous.onclick = () => {
+        start.value = Math.max(1, start.valueAsNumber - step.valueAsNumber);
+        updateEnd();
+      };
       next.onclick = () => {
         start.value = end.valueAsNumber + 1;
         updateEnd();
