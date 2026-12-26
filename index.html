@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MP4 PowerShell Studio</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4Z' fill='%230b1220' opacity='.28'/%3E%3Cpath d='M21 24l8 8-8 8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M34 40h10' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4Z' fill='%230b1220' opacity='.28'/%3E%3Cpath d='M21 24l8 8-8 8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M34 40h10' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>MIND THE MINH Studio — AI Video &amp; Automation Workspace</title>
+  <link rel="icon" type="image/png" href="mindtheminh.png">
   <style>
     :root {
       color-scheme: dark;
-      --bg:#090B10; --panel:#121620; --side:#0D1017; --hover:#161B28;
-      --line:rgba(255,255,255,.08); --edge:rgba(255,255,255,.06); --field:#263044;
-      --ink:#F8FAFC; --soft:#94A3B8; --muted:#64748B; --well:#0B0E14; --code:#080A0F;
-      --primary:#6366F1; --primary-hover:#4F46E5; --cyan:#a5b4fc; --tint:rgba(99,102,241,.15);
-      --rose:#F87171; --warn:#fbbf24; --green:#5eeac1; --blue:#7dd3fc; --scroll:#30394c;
+      --bg-page:#0B0E23; --bg-sidebar:#0F132E; --bg-card:#151A3B;
+      --accent-primary:#3B82F6; --accent-tech:#60A5FA;
+      --bg:var(--bg-page); --panel:var(--bg-card); --side:var(--bg-sidebar); --hover:#1A2047;
+      --line:rgba(255,255,255,.08); --edge:rgba(255,255,255,.12); --field:rgba(255,255,255,.12);
+      --ink:#F8FAFC; --soft:#94A3B8; --muted:#8190a8; --well:#080A1A; --code:#080A1A;
+      --primary:var(--accent-primary); --primary-hover:#60A5FA; --cyan:var(--accent-tech); --tint:rgba(59,130,246,.15);
+      --rose:#F87171; --warn:#60A5FA; --green:#5eeac1; --blue:#60A5FA; --scroll:#394366;
       --mono:"JetBrains Mono","Fira Code",Consolas,monospace;
       --rail:246px; --gutter:max(3vw, (100% - 1080px) / 2);
     }
@@ -23,7 +24,8 @@
       --field:#cbd5e1; --edge:#dfe4ef; --scroll:#bcc6d6;
       --bg:#fafafd; --panel:#fff; --side:#f3f4f8; --line:#dcdee7;
       --ink:#20212b; --soft:#595d70; --well:#f6f7fb; --hover:#e9eaf2;
-      --cyan:#5842be; --tint:#ece8ff; --rose:#ac263e; --warn:#945405;
+      --cyan:#1D4ED8; --tint:#EFF6FF; --rose:#ac263e; --warn:#1D4ED8;
+      --primary:#182052; --primary-hover:#232E75;
     }
     * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--scroll) transparent }
     [hidden] { display:none!important }
@@ -33,15 +35,17 @@
     button { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:transparent; color:var(--soft); font-size:13px; font-weight:500; transition:background .15s,color .15s }
     button:hover,summary:hover { color:var(--ink); background:var(--hover) }
     button:disabled { opacity:.5; cursor:default }
-    :focus-visible { outline:2px solid var(--cyan); outline-offset:2px }
+    :focus-visible { outline:2px solid var(--primary); outline-offset:2px }
     a,.inline { color:var(--cyan) }
     svg { width:17px; height:17px; flex:none; vertical-align:middle }
-    aside { position:fixed; inset:0 auto 0 0; width:var(--rail); background:color-mix(in srgb,var(--side) 95%,transparent); backdrop-filter:blur(12px); border-right:1px solid var(--line); padding:18px 13px; display:flex; flex-direction:column; overflow:auto; z-index:5 }
-    .brand { display:flex; align-items:center; gap:10px; padding:0 8px 25px; font-weight:650; font-size:16px; letter-spacing:-.4px; white-space:nowrap }
-    .brand svg { background:linear-gradient(140deg,#998bff,#5843ca); color:white; width:31px; height:31px; padding:5px; border-radius:9px }
+    aside { position:fixed; inset:0 auto 0 0; width:var(--rail); background:var(--side); border-right:1px solid var(--line); padding:18px 13px; display:flex; flex-direction:column; overflow:auto; z-index:5 }
+    .brand { display:flex; align-items:center; gap:10px; padding:0 4px 25px; font-weight:650; font-size:13px; letter-spacing:-.2px }
+    .brand img { width:44px; height:auto; flex:none; object-fit:contain; border-radius:8px; border:1px solid rgba(255,255,255,.12); box-shadow:0 1px 5px #0003 }
+    .brand-copy { display:grid; gap:3px; line-height:1.3; min-width:0 }
+    .brand-version { color:var(--soft); font-size:10px; font-weight:500; letter-spacing:0 }
     nav button,aside>button { width:100%; justify-content:flex-start; gap:11px; border:0; margin:2px 0; padding:9px 12px; white-space:nowrap }
-    nav button.active { color:var(--ink); background:rgba(99,102,241,.15); box-shadow:inset 3px 0 var(--primary); font-weight:600 }
-    nav button.active svg,nav button.active small { color:var(--cyan) }
+    nav button.active { color:var(--ink); background:var(--tint); box-shadow:inset 3px 0 var(--primary); font-weight:600 }
+    nav button.active svg,nav button.active small { color:var(--primary) }
     nav small { margin-left:auto; color:var(--soft); font-size:12px; font-variant-numeric:tabular-nums }
     nav p { margin:27px 12px 7px; font-size:11px; color:var(--soft); font-weight:600; letter-spacing:1px }
     aside>button { margin-top:auto; border:1px solid var(--line); background:var(--panel); font-size:12px; padding:8px 12px }
@@ -50,10 +54,35 @@
     .dock { position:sticky; top:0; z-index:3; padding:0 var(--gutter); background:color-mix(in srgb,var(--side) 94%,transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); box-shadow:0 6px 24px #0001 }
     .top { padding:11px 0; color:var(--soft) }
     .search { background:var(--panel); border:1px solid var(--line); padding:0 11px; border-radius:9px; width:min(510px,65%); margin-right:auto; gap:8px }
-    .search:focus-within, input:not([type=search]):focus, textarea:focus, #tool13 select:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 2px rgba(99,102,241,.25) }
+    .search:focus-within, input:not([type=search]):focus, textarea:focus, #tool13 select:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 2px rgba(59,130,246,.25) }
     input,textarea { border-color:var(--field); accent-color:var(--primary) }
     ::placeholder { color:var(--muted) }
     .search input { background:none; border:none; padding:8px 0; flex:1; outline:none }
+    /* Lucian UX/UI Prompt #429 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#429 */
+    .u429 { --ux-surface:var(--panel); --ux-surface-2:var(--well); --ux-ink:var(--ink); --ux-ink-2:var(--soft); --ux-ink-3:var(--muted); --ux-line:var(--line); --ux-accent:var(--primary); --ux-accent-soft:var(--tint); --ux-ease:cubic-bezier(.2,.8,.2,1); position:relative; flex:1; min-width:0; max-width:510px; margin-right:auto }
+    .u429-f { position:relative; z-index:2; display:flex; align-items:center; gap:10px; height:48px; padding:0 9px 0 15px; border-radius:14px; background:var(--ux-surface); box-shadow:0 0 0 1px var(--ux-line),0 10px 24px -14px #0007; cursor:text; transition:box-shadow .2s var(--ux-ease) }
+    .u429-f:focus-within,.u429.is-open .u429-f { box-shadow:0 0 0 1.5px var(--ux-accent),0 0 0 5px var(--ux-accent-soft),0 10px 24px -14px #0007 }
+    .u429-f>svg { flex:none; width:18px; height:18px; color:var(--ux-ink-3) }
+    .u429 .u429-in { flex:1; min-width:0; height:100%; padding:0; border:0; background:none; outline:none; box-shadow:none; font-size:15px; font-weight:500; color:var(--ux-ink) }
+    .u429-in::placeholder { color:var(--ux-ink-3); opacity:1 }
+    .u429 .u429-kb { flex:none; height:24px; padding:0 7px; border:0; border-radius:7px; display:grid; place-items:center; background:var(--ux-surface-2); box-shadow:inset 0 0 0 1px var(--ux-line); font-size:11.5px; font-weight:600; color:var(--ux-ink-3) }
+    .u429-dd { position:absolute; left:0; right:0; top:56px; padding:6px; border-radius:14px; background:var(--ux-surface); box-shadow:0 0 0 1px var(--ux-line),0 22px 44px -18px #000a; transform-origin:50% 0; opacity:0; transform:translateY(-8px) scale(.96); visibility:hidden; transition:opacity .16s var(--ux-ease),transform .2s var(--ux-ease),visibility 0s linear .2s; z-index:10 }
+    .u429.is-open .u429-dd { opacity:1; transform:none; visibility:visible; transition:opacity .18s var(--ux-ease),transform .5s cubic-bezier(.3,1.4,.5,1),visibility 0s }
+    .u429-pill { position:absolute; left:6px; right:6px; top:6px; height:40px; border-radius:10px; background:color-mix(in srgb,var(--ux-ink) 7%,transparent); transform:translateY(var(--py,0px)); opacity:var(--po,0); transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .15s }
+    .u429-lb { position:relative; margin:0; padding:0; list-style:none }
+    .u429-o { position:relative; display:flex; align-items:center; gap:11px; height:40px; padding:0 10px; border-radius:10px; cursor:pointer; color:var(--ux-ink-2) }
+    .u429.is-open .u429-o { animation:u429-row .45s cubic-bezier(.3,1.4,.5,1) both; animation-delay:calc(var(--i) * 35ms) }
+    @keyframes u429-row { from { opacity:0; transform:translateY(-6px) } }
+    .u429-o[aria-selected="true"] { color:var(--ux-ink) }
+    .u429-ic { flex:none; width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:var(--ux-surface-2); color:var(--ux-ink-2); font-style:normal; font-size:11px; font-weight:700 }
+    .u429-t { flex:1; min-width:0; font-size:13.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .u429-t mark { background:none; color:var(--ux-ink); font-weight:700 }
+    .u429-m { flex:none; max-width:34%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; color:var(--ux-ink-3) }
+    .u429-en { flex:none; width:20px; height:20px; border-radius:6px; display:grid; place-items:center; box-shadow:inset 0 0 0 1px var(--ux-line); font-size:11px; color:var(--ux-ink-3); opacity:0; transform:scale(.6); transition:opacity .15s,transform .35s cubic-bezier(.34,1.7,.5,1) }
+    .u429-o[aria-selected="true"] .u429-en { opacity:1; transform:none }
+    .u429-no { padding:12px 10px; color:var(--ux-ink-3); font-size:13px }
+    .u429-live { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    @media (prefers-reduced-motion:reduce) { .u429 *, .u429 *::before, .u429 *::after { transition:none!important; animation:none!important; scroll-behavior:auto!important } }
     kbd { font:12px "Segoe UI",sans-serif; border:1px solid var(--line); padding:1px 6px; border-radius:4px; white-space:nowrap }
     .wrap { padding:24px var(--gutter) }
     .heading { justify-content:space-between; margin-bottom:20px }
@@ -67,7 +96,12 @@
     .excel-step button { white-space:nowrap; padding:6px 9px }
     #excelNext, #v3Next { color:var(--cyan) }
     #v3Presets { display:inline-flex; gap:4px; flex-wrap:wrap }
-    #v3Presets button[aria-pressed="true"] { color:var(--cyan); outline:2px solid var(--cyan); outline-offset:-2px }
+    #v3Presets button[aria-pressed="true"] { color:white; outline:2px solid var(--primary); outline-offset:-2px; background:var(--primary); box-shadow:0 0 0 2px rgba(59,130,246,.15) }
+    #v3Toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px }
+    #v3Range, #v3Navigation { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+    #v3Reset { margin-left:auto; color:var(--rose) }
+    #v3CopyNext { background:var(--primary); border-color:var(--primary); color:white; font-weight:600 }
+    #v3CopyNext:hover { background:var(--primary-hover) }
     .range-inputs,.del-bar { color:var(--soft); font-size:13px }
     input[type=number] { width:82px; font-family:var(--mono); color:var(--ink); font-weight:600 }
     .del-input { flex:1; min-width:120px; color:var(--ink); resize:vertical; min-height:38px }
@@ -82,8 +116,16 @@
     .group-title::after { content:""; height:1px; background:var(--line); flex:1 }
     .group-title svg { color:var(--cyan) }
     .stack { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) }
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:16px 18px; scroll-margin-top:220px; transition:background .16s,border-color .16s }
-    .card:hover { background:var(--hover); border-color:rgba(99,102,241,.4) }
+    .card { background:var(--panel); border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:16px 18px; scroll-margin-top:220px; transition:background .16s,border-color .16s }
+    [data-theme="light"] .card { border-color:var(--line) }
+    .card:hover { background:var(--hover); border-color:rgba(59,130,246,.4) }
+    /* Lucian UX/UI Prompt #228 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#228 */
+    .u228 .u228-c { position:relative; isolation:isolate }
+    .u228 .u228-c::before,.u228 .u228-c::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .4s ease-out; z-index:2 }
+    .u228 .u228-c::before { background:radial-gradient(220px circle at var(--u228-x,-500px) var(--u228-y,-500px),color-mix(in srgb,var(--primary) 14%,transparent),transparent 60%) }
+    .u228 .u228-c::after { padding:1.5px; background:radial-gradient(160px circle at var(--u228-x,-500px) var(--u228-y,-500px),var(--primary),color-mix(in srgb,var(--cyan) 50%,transparent) 40%,transparent 70%); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude }
+    .u228.is-lit .u228-c::before,.u228.is-lit .u228-c::after { opacity:1; transition-duration:.125s }
+    @media (prefers-reduced-motion:reduce) { .u228 .u228-c::before,.u228 .u228-c::after { transition:none } }
     .card-head { gap:10px; flex-wrap:wrap }
     .card-title { flex:1; min-width:min(230px,100%); margin:0; font-size:15px; line-height:1.5 }
     .fold { text-align:left; color:var(--ink); font:inherit; padding:0; border:none; gap:11px }
@@ -97,9 +139,10 @@
     .actions [aria-pressed=true] svg { fill:currentColor }
     .badge { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; border-radius:6px; padding:3px 8px; border:1px solid rgba(16,185,129,.24); background:rgba(16,185,129,.15); color:var(--green) }
     .badge::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; flex:none }
-    .badge-warn { color:var(--blue); background:rgba(56,189,248,.15); border-color:#38bdf840 }
-    .prompt-card .badge { color:var(--cyan); background:var(--tint); border-color:#6366f145 }
-    #tool7b .badge,#tool13 .badge,#tool11 .badge { color:var(--warn); background:#f59e0b18; border-color:#f59e0b40 }
+    .badge-warn { color:var(--cyan); background:var(--tint); border-color:#3b82f640 }
+    .prompt-card .badge { color:var(--cyan); background:var(--tint); border-color:#3b82f645 }
+    [data-group="jsonV3"] .prompt-card .badge { color:var(--cyan); background:var(--tint); border-color:#3b82f640 }
+    #tool7b .badge,#tool13 .badge,#tool11 .badge { color:var(--warn); background:var(--tint); border-color:#3b82f640 }
     .badge-danger,.badge-edit,#tool13 .btn-clear { background:rgba(239,68,68,.15); color:var(--rose); border:1px solid rgba(239,68,68,.3) }
     .card-desc { margin:10px 0; color:var(--soft); font-size:13.5px }
     .cmd-box { margin-top:12px; background:var(--code); border:1px solid var(--edge); border-radius:8px; overflow:hidden }
@@ -113,10 +156,18 @@
     /* Keep the success label visible 100 ms beyond the existing 1400 ms timer. */
     .btn-copy::after { content:"✓ Đã Copy!"; position:absolute; inset:0; border-radius:inherit; display:grid; place-items:center; background:#047857; color:white; opacity:0; transition:opacity 0s .1s }
     .btn-copy.copied::after { opacity:1; transition:none }
-    .folded>:not(.card-head) { display:none }
-    :is(#tool10,#tool11).folded>.card-desc { display:block }
-    #tool11.folded>.excel-range { display:flex }
-    .folded .chevron { transform:rotate(-90deg) }
+    /* Lucian UX/UI Prompt #424 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#424 */
+    .card .accordion-panel { display:grid; grid-template-rows:1fr; transition:grid-template-rows .45s cubic-bezier(.25,1,.35,1) }
+    .card.folded .accordion-panel { grid-template-rows:0fr }
+    .accordion-content { min-height:0; overflow:hidden }
+    .accordion-content-inner { opacity:1; transform:none; transition:opacity .35s ease .1s,transform .5s cubic-bezier(.3,1.4,.5,1) .08s }
+    .folded .accordion-content-inner { opacity:0; transform:translateY(-6px); transition:opacity .2s,transform .3s ease }
+    .actions .chevron { position:relative; width:32px; height:32px; border-radius:50%; background:var(--well); flex:none }
+    .actions .chevron::before,.actions .chevron::after { content:""; position:absolute; width:10px; height:2px; border-radius:2px; background:currentColor; transition:transform .55s cubic-bezier(.3,1.6,.5,1),background-color .3s }
+    .actions .chevron::after { transform:rotate(180deg) }
+    .folded .chevron::after { transform:rotate(90deg) }
+    .card:not(.folded) .chevron { color:var(--panel); background:var(--ink) }
+    @media (prefers-reduced-motion:reduce) { .card .accordion-panel,.accordion-content-inner,.actions .chevron::before,.actions .chevron::after { transition:none!important } }
     dialog { padding:0; background:var(--panel); border:0; border-radius:13px; margin:auto; width:min(1100px,94vw); max-height:90dvh; overflow:auto; color:var(--ink) }
     dialog::backdrop { background:#05050ac9 }
     dialog .cmd-scroll { max-height:60dvh }
@@ -130,6 +181,7 @@
       body.compact { --rail:70px }
       .compact aside :is(span,small,p) { display:none }
       .compact nav button,.compact aside>button { justify-content:center }
+      .compact .brand { padding-left:0; padding-right:0; justify-content:center }
     }
     @media(max-width:900px) {
       body { padding:0 }
@@ -166,8 +218,8 @@
     #tool13 .queue-badge, #tool13 .status:not(:empty) { color:var(--cyan); background:var(--tint); padding:7px 11px; border-radius:8px; font-size:13px }
     #tool13 .btn-add { color:var(--green); border-color:#10b98166; background:#10b9811c }
     #tool13 .btn-add:hover { background:#10b98138 }
-    #tool13 :is(.btn-primary,.btn-success) { background:var(--well); border-color:var(--field); color:var(--ink) }
-    #tool13 :is(.btn-primary,.btn-success):hover { border-color:var(--primary) }
+    #tool13 :is(.btn-primary,.btn-success) { background:var(--primary); border-color:var(--primary); color:white }
+    #tool13 :is(.btn-primary,.btn-success):hover { background:var(--primary-hover); border-color:var(--primary-hover) }
     #tool13 .btn-clear:hover,#tool13 .status.err { color:var(--rose); background:#ef444435 }
     #tool13 .export-buttons button { font-weight:600 }
     @media(max-width:760px), (min-width:901px) and (max-width:1060px) {
@@ -206,17 +258,18 @@
 <body>
   <div id="shade"></div>
   <aside>
-    <div class="brand" data-icon="terminal"><span>MP4 Studio</span></div>
+    <div class="brand"><img src="mindtheminh.png" alt="" width="44"><span class="brand-copy"><span>MIND THE MINH Studio</span><span class="brand-version">AI Video &amp; Automation Workspace</span></span></div>
     <nav id="nav" aria-label="Danh mục công cụ"></nav>
     <button id="recent" title="Dùng gần đây" aria-label="Dùng gần đây" data-icon="terminal"><span>Dùng gần đây</span></button>
   </aside>
   <div class="dock">
     <header class="top">
       <button id="menu" data-icon="menu" aria-label="Ẩn hoặc hiện menu"></button>
-      <label class="search" data-icon="search">
-        <input type="search" id="search" placeholder="Tìm công cụ theo tên hoặc số…" aria-label="Tìm trong tất cả công cụ">
-        <kbd>Ctrl K</kbd>
-      </label>
+      <div class="u429" id="toolSearch">
+        <label class="u429-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input class="u429-in" type="search" id="search" role="combobox" aria-label="Tìm trong tất cả công cụ" aria-autocomplete="list" aria-controls="toolSearchResults" aria-expanded="false" placeholder="Tìm công cụ theo tên hoặc số…" autocomplete="off" spellcheck="false"><kbd class="u429-kb" aria-hidden="true">Ctrl K</kbd></label>
+        <div class="u429-dd"><i class="u429-pill" aria-hidden="true"></i><ul class="u429-lb" id="toolSearchResults" role="listbox" aria-label="Kết quả tìm kiếm"></ul></div>
+        <p class="u429-live" role="status" aria-live="polite"></p>
+      </div>
       <button id="themeToggle" onclick="toggleTheme()" aria-label="Đổi giao diện sáng tối">
         <span id="themeIcon"></span><span id="themeLabel"></span>
       </button>
@@ -250,7 +303,7 @@
   </div>
   <dialog id="reader"></dialog>
   <button id="up" data-icon="up" hidden title="Về đầu trang" aria-label="Về đầu trang"></button>
-  <div class="wrap">
+  <div class="wrap u228">
     <div class="heading">
       <h1 id="heading">Tất cả công cụ</h1>
       <button id="foldAll">Thu gọn tất cả</button>
@@ -660,7 +713,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
           </label>
           <div class="export-buttons">
             <button type="button" id="export-btnAdd" class="btn-add">➕ Nối thêm vào danh sách gộp</button>
-            <button type="button" id="export-btnBoth" class="btn-both">⬇ Tải cả 2 file (.xlsx + .csv)</button>
+            <button type="button" id="export-btnJson" class="btn-both">📄 Tải file JSON (.json)</button>
             <button type="button" id="export-btnXlsx" class="btn-primary">📊 Chỉ tải Excel (.xlsx)</button>
             <button type="button" id="export-btnCsv" class="btn-success">📄 Chỉ tải CSV (.csv)</button>
             <button type="button" id="export-btnClear" class="btn-clear">🗑 Xóa trắng tất cả</button>
@@ -677,7 +730,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         <article class="card prompt-card" id="toolMasterV3">
           <div class="card-head">
             <h2 class="card-title">Master Prompt V3.0 — Hướng dẫn dự án (Project Instructions)</h2>
-            <span class="badge badge-info">Prompt AI</span>
+            <span class="badge badge-info">JSON V3.0</span>
           </div>
           <p class="card-desc">Dán phần quy tắc này vào Hướng dẫn dự án trong ChatGPT trước khi bắt đầu.<br><a href="./master_v3.txt" target="_blank" rel="noopener noreferrer">Mở file master_v3.txt</a></p>
           <div class="cmd-box">
@@ -689,7 +742,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         <article class="card prompt-card" id="toolV3Init">
           <div class="card-head">
             <h2 class="card-title">V3.0 Bước 1 — Khởi tạo dự án &amp; Khóa hồ sơ nhân vật</h2>
-            <span class="badge badge-info">Prompt AI</span>
+            <span class="badge badge-info">JSON V3.0</span>
           </div>
           <p class="card-desc">Gửi lệnh này sau khi tải kịch bản RTF lên dự án.</p>
           <div class="cmd-box">
@@ -701,10 +754,10 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         <article class="card prompt-card" id="toolV3Batch">
           <div class="card-head">
             <h2 class="card-title">V3.0 Bước 2 — Chạy lô JSON tự động (Tùy chỉnh bước nhảy)</h2>
-            <span class="badge badge-info">Prompt AI</span>
+            <span class="badge badge-info">JSON V3.0</span>
           </div>
           <p class="card-desc">Chọn hoặc tự nhập số lượng prompt mỗi lô. Mỗi lần bấm Tiếp theo, phạm vi sẽ tự động nối tiếp theo đúng bước nhảy.</p>
-          <div class="range-inputs excel-range">
+          <div class="range-inputs excel-range" id="v3Toolbar">
             <div class="range-inputs" id="v3Range">
               <div class="range-field">
                 <label for="v3A">A (bắt đầu)</label>
@@ -718,18 +771,19 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
                 <label for="v3Step">Bước nhảy</label>
                 <input type="number" id="v3Step" min="1" value="10" required>
               </div>
-            </div>
-            <div class="excel-step">
               <span id="v3Presets" aria-label="Chọn nhanh bước nhảy">
                 <button type="button" data-step="10" aria-pressed="true">10</button>
                 <button type="button" data-step="30" aria-pressed="false">30</button>
                 <button type="button" data-step="50" aria-pressed="false">50</button>
               </span>
               <output class="summary-pill" id="v3Count" for="v3A v3Z"></output>
+            </div>
+            <div class="excel-step" id="v3Navigation">
               <button type="button" id="v3Previous">← Quay lại</button>
               <button type="button" id="v3Next">Tiếp theo →</button>
-              <button type="button" id="v3Reset">Reset</button>
+              <button type="button" id="v3CopyNext">⚡ Copy &amp; Tiếp theo</button>
             </div>
+            <button type="button" id="v3Reset">Reset</button>
           </div>
           <div class="cmd-box">
             <div class="cmd-scroll" tabindex="0" aria-label="Lệnh tạo lô JSON"><pre id="cmdV3Batch" aria-live="polite"></pre></div>
@@ -923,6 +977,26 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     const byId = id => document.getElementById(id);
     const groups = [...document.querySelectorAll('.group-block')];
     const cards = [...document.querySelectorAll('.card')];
+    const glowArea = document.querySelector('.u228');
+    cards.forEach(card => card.classList.add('u228-c'));
+    let glowFrame = 0, glowX = 0, glowY = 0;
+    function updateCardGlow() {
+      glowFrame = 0;
+      cards.forEach(card => {
+        if (card.hidden || !glowArea.contains(card) || !card.getClientRects().length) return;
+        const bounds = card.getBoundingClientRect();
+        card.style.setProperty('--u228-x', (glowX - bounds.left) + 'px');
+        card.style.setProperty('--u228-y', (glowY - bounds.top) + 'px');
+      });
+    }
+    function scheduleCardGlow() { if (!glowFrame) glowFrame = requestAnimationFrame(updateCardGlow); }
+    glowArea.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
+      glowX = event.clientX; glowY = event.clientY;
+      glowArea.classList.add('is-lit'); scheduleCardGlow();
+    });
+    glowArea.addEventListener('pointerleave', () => glowArea.classList.remove('is-lit'));
+    window.addEventListener('scroll', () => { if (glowArea.classList.contains('is-lit')) scheduleCardGlow(); }, {passive:true});
     const favorites = new Set((prefs.getItem('mp4_favorites') || '').split(',').filter(Boolean));
     const search = byId('search');
     const modal = byId('reader');
@@ -949,10 +1023,12 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       search.value = '';
       document.body.classList.remove('drawer');
       refresh();
+      cards.filter(card => !card.hidden).forEach(card => fold(card,false));
+      updateFoldLabel();
       window.scrollTo(0,0);
     }
     function refresh() {
-      const q = normalize(search.value.trim());
+      const q = '';
       const matches = (card,key) => {
         if (key === 'powershell') return !nonShellGroups.has(card.dataset.group);
         if (key === 'star') return favorites.has(card.id);
@@ -987,6 +1063,8 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     function fold(card,closed) {
       card.classList.toggle('folded',closed);
       card.querySelectorAll('.fold,.chevron').forEach(b=>b.setAttribute('aria-expanded',!closed));
+      const panel = card.querySelector('.accordion-panel');
+      if (panel) panel.inert = closed;
     }
     for (const card of cards) {
       const title = card.querySelector('h2');
@@ -1050,25 +1128,128 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         updateFoldLabel();
       };
       title.querySelector('button').onclick = toggle;
-      action('down','Thu gọn hoặc mở thẻ',toggle).className='chevron';
+      const toggleIcon = action('down','Thu gọn hoặc mở thẻ',toggle);
+      toggleIcon.className='chevron';
+      toggleIcon.innerHTML = '';
       const copy = card.querySelector('.btn-copy');
       if (copy) actions.append(copy);
       const cancel = card.querySelector('#cancelShutdown');
       if (cancel) actions.append(cancel);
       copy?.addEventListener('click',()=>remember(card));
+      const panel = document.createElement('div');
+      panel.className = 'accordion-panel';
+      panel.id = card.id + '-panel';
+      const clip = document.createElement('div');
+      clip.className = 'accordion-content';
+      const inner = document.createElement('div');
+      inner.className = 'accordion-content-inner';
+      [...card.children].filter(child => !child.classList.contains('card-head')).forEach(child => inner.append(child));
+      clip.append(inner);
+      panel.append(clip);
+      card.append(panel);
+      title.querySelector('button').setAttribute('aria-controls',panel.id);
+      toggleIcon.setAttribute('aria-controls',panel.id);
+      title.querySelector('button').addEventListener('keydown', event => {
+        const visible = cards.filter(item => !item.hidden).map(item => item.querySelector('.fold'));
+        const index = visible.indexOf(event.currentTarget);
+        const target = event.key === 'ArrowDown' ? (index + 1) % visible.length : event.key === 'ArrowUp' ? (index + visible.length - 1) % visible.length : event.key === 'Home' ? 0 : event.key === 'End' ? visible.length - 1 : -1;
+        if (target >= 0) { event.preventDefault(); visible[target].focus(); }
+      });
       fold(card,number === '10' || number === '11');
     }
     groups.forEach(g=>g.querySelector('.group-title').insertAdjacentHTML('afterbegin',icon(g.dataset.group)));
-    search.oninput = ()=>{refresh();window.scrollTo(0,0)};
+    const searchRoot = byId('toolSearch');
+    const searchList = byId('toolSearchResults');
+    const searchPill = searchRoot.querySelector('.u429-pill');
+    const searchLive = searchRoot.querySelector('.u429-live');
+    searchRoot.querySelector('.u429-kb').textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌘K' : 'Ctrl K';
+    let searchResults = [];
+    let searchActive = -1;
+    const searchAliases = {tool2:'xoa trung', tool3a:'kiem tra thieu', tool3b:'kiem tra thieu', tool5b:'kiem tra thieu'};
+    function highlightSearch(text, query) {
+      const chars = Array.from(text);
+      let normalized = '', positions = [];
+      chars.forEach((char, index) => { const part = normalize(char); normalized += part; for (let i = 0; i < part.length; i++) positions.push(index); });
+      const match = query ? normalized.indexOf(query) : -1;
+      const fragment = document.createDocumentFragment();
+      if (match < 0) { fragment.append(document.createTextNode(text)); return fragment; }
+      const first = positions[match], last = positions[match + query.length - 1] + 1;
+      fragment.append(document.createTextNode(chars.slice(0,first).join('')));
+      const mark = document.createElement('mark');
+      mark.textContent = chars.slice(first,last).join('');
+      fragment.append(mark,document.createTextNode(chars.slice(last).join('')));
+      return fragment;
+    }
+    function markSearch(jump = false) {
+      [...searchList.querySelectorAll('[role="option"]')].forEach((option,i) => option.setAttribute('aria-selected',String(i === searchActive)));
+      if (jump) { searchPill.style.transition = 'none'; void searchPill.offsetWidth; }
+      searchPill.style.setProperty('--py', Math.max(0,searchActive) * 40 + 'px');
+      searchPill.style.setProperty('--po', searchActive >= 0 ? '1' : '0');
+      if (jump) { void searchPill.offsetWidth; searchPill.style.transition = ''; }
+      if (searchActive >= 0) {
+        search.setAttribute('aria-activedescendant','toolSearchOption' + searchActive);
+      } else search.removeAttribute('aria-activedescendant');
+    }
+    function renderSearch() {
+      const query = normalize(search.value.trim());
+      if (!query) { searchResults = []; closeSearch(); searchLive.textContent = ''; return; }
+      searchResults = cards.filter(card => card.dataset.search.includes(query) || (searchAliases[card.id] || '').includes(query))
+        .sort((a,b) => Number(!normalize(a.querySelector('.fold span').textContent).startsWith(query)) - Number(!normalize(b.querySelector('.fold span').textContent).startsWith(query))).slice(0,4);
+      searchActive = searchResults.length ? 0 : -1;
+      searchList.replaceChildren();
+      if (!searchResults.length) {
+        const empty = document.createElement('li'); empty.className = 'u429-no'; empty.textContent = 'Không tìm thấy công cụ phù hợp.'; searchList.append(empty);
+      }
+      searchResults.forEach((card,i) => {
+        const option = document.createElement('li'); option.className = 'u429-o'; option.id = 'toolSearchOption' + i; option.setAttribute('role','option'); option.style.setProperty('--i',i);
+        const iconEl = document.createElement('i'); iconEl.className = 'u429-ic'; iconEl.setAttribute('aria-hidden','true'); iconEl.textContent = card.dataset.number ? card.dataset.number.toUpperCase() : '✦';
+        const name = document.createElement('span'), category = document.createElement('span'), enter = document.createElement('span');
+        name.className = 'u429-t'; name.append(highlightSearch(card.querySelector('.fold span').textContent,query)); category.className = 'u429-m'; category.textContent = labels[card.dataset.group];
+        enter.className = 'u429-en'; enter.setAttribute('aria-hidden','true'); enter.textContent = '↵'; option.append(iconEl,name,category,enter);
+        option.addEventListener('pointermove',() => { if (searchActive !== i) { searchActive = i; markSearch(); } });
+        option.addEventListener('click',() => chooseSearchResult(i)); searchList.append(option);
+      });
+      searchRoot.classList.add('is-open'); search.setAttribute('aria-expanded','true');
+      markSearch(true); searchLive.textContent = searchResults.length ? searchResults.length + ' kết quả' : 'Không tìm thấy kết quả';
+    }
+    function openSearch() {
+      search.focus({preventScroll:true}); search.select();
+      if (search.value.trim()) renderSearch();
+    }
+    function closeSearch() {
+      searchRoot.classList.remove('is-open'); search.setAttribute('aria-expanded','false'); search.removeAttribute('aria-activedescendant');
+    }
+    function chooseSearchResult(index) {
+      const card = searchResults[index]; if (!card) return;
+      search.value = card.querySelector('.fold span').textContent; closeSearch(); searchLive.textContent = search.value;
+      filter = card.dataset.group; refresh(); fold(card,false); updateFoldLabel(); remember(card);
+      card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'start'});
+      card.querySelector('.fold').focus({preventScroll:true});
+    }
+    search.oninput = renderSearch;
+    search.addEventListener('click',() => { if (!searchRoot.classList.contains('is-open') && search.value.trim()) renderSearch(); });
+    search.addEventListener('keydown',event => {
+      if (event.key === 'Escape' && searchRoot.classList.contains('is-open')) { event.preventDefault(); event.stopPropagation(); closeSearch(); }
+      else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && search.value.trim()) {
+        event.preventDefault(); if (!searchRoot.classList.contains('is-open')) { renderSearch(); return; }
+        if (searchResults.length) { searchActive = (searchActive + (event.key === 'ArrowDown' ? 1 : -1) + searchResults.length) % searchResults.length; markSearch(); }
+      }
+      else if (event.key === 'Enter' && searchRoot.classList.contains('is-open') && searchActive >= 0 && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); chooseSearchResult(searchActive); }
+    });
+    searchRoot.querySelector('.u429-dd').addEventListener('mousedown',event => event.preventDefault());
+    searchRoot.addEventListener('focusout',event => { if (event.relatedTarget && !searchRoot.contains(event.relatedTarget)) closeSearch(); });
+    document.addEventListener('pointerdown',event => { if (searchRoot.classList.contains('is-open') && !searchRoot.contains(event.target)) closeSearch(); });
     document.addEventListener('keydown',e=>{
-      if (modal.open) return;
       if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') {
         e.preventDefault();
+        if (modal.open) modal.close();
         document.body.classList.remove('drawer');
-        search.focus();
-        search.select();
+        openSearch();
+        return;
       }
+      if (modal.open) return;
       if (e.key==='Escape') {
+        if (searchRoot.classList.contains('is-open')) { closeSearch(); return; }
         document.body.classList.remove('drawer');
         search.value='';
         refresh();
@@ -1110,10 +1291,21 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       const step = byId('v3Step');
       const presets = [...byId('v3Presets').querySelectorAll('button')];
       const next = byId('v3Next');
+      const copyNext = byId('v3CopyNext');
       const previous = byId('v3Previous');
       const copy = byId('toolV3Batch').querySelector('.btn-copy');
       const preview = byId('cmdV3Batch');
       const pad = n => String(n).padStart(3, '0');
+      const storageKey = 'mp4_v3_batch';
+      let copying = false;
+      try {
+        const saved = JSON.parse(prefs.getItem(storageKey));
+        if (saved && [saved.a,saved.z,saved.step].every(n => Number.isSafeInteger(n) && n > 0) && saved.z >= saved.a && saved.z - saved.a + 1 === saved.step) {
+          start.value = saved.a;
+          end.value = saved.z;
+          step.value = saved.step;
+        }
+      } catch { /* Bỏ qua dữ liệu đã lưu không hợp lệ. */ }
 
       function render() {
         const a = start.valueAsNumber;
@@ -1123,9 +1315,11 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         copy.disabled = !valid;
         previous.disabled = !valid || a <= 1;
         next.disabled = !valid || !Number.isSafeInteger(z + size);
+        copyNext.disabled = next.disabled || copying;
         presets.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.step) === size)));
         byId('v3Count').textContent = valid ? (z - a + 1) + ' prompt' : 'Nhập số nguyên hợp lệ cho A, Z và bước nhảy';
         preview.textContent = valid ? `Viết mới từ PROMPT ${pad(a)} đến PROMPT ${pad(z)} theo đúng kịch bản RTF và hồ sơ nhân vật đã khóa. Trả về DUY NHẤT 1 khối mã JSON V3.0.` : '';
+        if (valid) prefs.setItem(storageKey, JSON.stringify({a, z, step:size}));
       }
 
       function updateEnd() {
@@ -1156,7 +1350,23 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         start.value = end.valueAsNumber + 1;
         updateEnd();
       };
+      copyNext.onclick = () => {
+        const current = preview.textContent;
+        copying = true;
+        render();
+        copyCommand(copyNext, current, success => {
+          copying = false;
+          if (success && preview.textContent === current && !next.disabled) {
+            next.onclick();
+            showToast('Đã copy!');
+          } else {
+            render();
+            if (success) showToast('Đã copy! Phạm vi đã thay đổi nên không chuyển lô.');
+          }
+        });
+      };
       byId('v3Reset').onclick = () => {
+        if (start.valueAsNumber > 1 && !confirm('Đặt lại phạm vi về 001?')) return;
         start.value = 1;
         updateEnd();
       };
@@ -1293,7 +1503,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
     }
 
-    function copyCommand(btn, command) {
+    function copyCommand(btn, command, onComplete) {
       const box = btn.closest('.card').querySelector('.cmd-box');
       const codeEl = box.querySelector('code, pre');
       const text = command || codeEl?.textContent;
@@ -1309,6 +1519,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
           btn.textContent = btn.dataset.label;
           btn.classList.remove('copied');
         }, 1400);
+        if (onComplete) onComplete(true);
       };
       const fallback = () => {
         const field = document.createElement('textarea');
@@ -1322,7 +1533,10 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         field.remove();
         btn.focus();
         if (ok) onSuccess();
-        else showToast('Không thể sao chép tự động. Hãy chọn nội dung và nhấn Ctrl+C.');
+        else {
+          showToast('Không thể sao chép tự động. Hãy chọn nội dung và nhấn Ctrl+C.');
+          if (onComplete) onComplete(false);
+        }
       };
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(text).then(onSuccess).catch(fallback);
@@ -1578,7 +1792,15 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         showStatus('Đã yêu cầu tải ' + formats.join(' và ') + ' (' + data.length + ' prompt).' +
           (formats.length === 2 ? ' Nếu chỉ nhận một file, hãy cho phép tải nhiều tệp hoặc bấm nút tải riêng.' : ''));
       }
-      bind('btnBoth', () => exportFiles(['xlsx','csv']));
+      bind('btnJson', () => {
+        const data = input.value.trim() ? accumulatedData.concat(parseJson(input.value)) : accumulatedData;
+        if (!data.length) throw new Error('Chưa có dữ liệu để tải. Hãy dán JSON vào ô phía trên.');
+        const project = el('projectCode').value.trim().replace(/[\\/:*?"<>|]/g, '_');
+        const range = (el('fileRange').value.trim() || detectRange(data)).replace(/[\\/:*?"<>|]/g, '_');
+        const filename = [project, 'Flow', range, '2columns'].filter(Boolean).join('_') + '.json';
+        downloadBlob(new Blob([JSON.stringify(data, null, 2)], {type:'application/json;charset=utf-8'}), filename);
+        showStatus('✅ Đã yêu cầu tải JSON (' + data.length + ' prompt).');
+      });
       bind('btnXlsx', () => exportFiles(['xlsx']));
       bind('btnCsv', () => exportFiles(['csv']));
       bind('btnClear', () => {
