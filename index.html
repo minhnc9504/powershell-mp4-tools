@@ -82,6 +82,24 @@
     .u429-o[aria-selected="true"] .u429-en { opacity:1; transform:none }
     .u429-no { padding:12px 10px; color:var(--ux-ink-3); font-size:13px }
     .u429-live { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    /* Lucian UX/UI Prompt #092 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#092 */
+    .u092 { display:flex; flex-direction:column; align-items:center; text-align:center; padding:4px 8px 12px; color:var(--ink) }
+    .u092-art { width:150px; height:92px }
+    .u092-art svg { width:100%; height:100%; overflow:visible }
+    .u092-shelf { stroke:var(--line); stroke-width:3; stroke-linecap:round; stroke-dasharray:2 9 }
+    .u092-lens { animation:u092-scan 3.6s ease-in-out infinite }
+    @keyframes u092-scan { 0%,100% { transform:translate(0,0) rotate(0) } 25% { transform:translate(46px,10px) rotate(8deg) } 50% { transform:translate(78px,-4px) rotate(-4deg) } 75% { transform:translate(30px,-8px) rotate(-10deg) } }
+    .u092-lens circle { fill:var(--tint); stroke:var(--ink); stroke-width:5 }
+    .u092-lens path { stroke:var(--ink); stroke-width:7; stroke-linecap:round }
+    .u092-nt { margin:10px 0 0; font-size:16.5px; font-weight:850; letter-spacing:-.035em }
+    .u092-ns { margin:4px 0 0; font-size:12.5px; color:var(--soft) }
+    .u092-sgs { display:flex; flex-direction:column; gap:6px; width:100%; margin-top:14px }
+    .u092-sg { justify-content:space-between; width:100%; min-height:46px; padding:0 12px; border:0; border-radius:14px; background:var(--well); color:var(--soft); text-align:left; animation:u092-up .45s cubic-bezier(.34,1.45,.64,1) backwards; transition:background-color .2s,transform .3s cubic-bezier(.34,1.45,.64,1) }
+    .u092-sg b { color:var(--cyan) }
+    .u092-filter { display:flex; align-items:center; gap:6px; padding:6px 4px 2px; flex-wrap:wrap }
+    .u092-filter button { border-radius:999px; padding:5px 10px; background:var(--tint); color:var(--cyan); font-size:12px }
+    @keyframes u092-up { from { opacity:0; transform:translateY(14px) scale(.95) } }
+    @media (prefers-reduced-motion:reduce) { .u092 *, .u092-filter * { animation:none!important; transition:none!important } }
     @media (prefers-reduced-motion:reduce) { .u429 *, .u429 *::before, .u429 *::after { transition:none!important; animation:none!important; scroll-behavior:auto!important } }
     kbd { font:12px "Segoe UI",sans-serif; border:1px solid var(--line); padding:1px 6px; border-radius:4px; white-space:nowrap }
     .wrap { padding:24px var(--gutter) }
@@ -172,10 +190,95 @@
     dialog::backdrop { background:#05050ac9 }
     dialog .cmd-scroll { max-height:60dvh }
     .toast,#up { position:fixed; bottom:22px; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 5px 20px #0002; z-index:6 }
-    #up { right:24px; width:40px; height:40px; color:var(--cyan) }
+    #up { right:24px; bottom:92px; width:40px; height:40px; color:var(--cyan) }
     #up:hover { background:var(--tint); border-color:var(--cyan) }
     .toast { left:50%; transform:translateX(-50%); padding:10px 16px; opacity:0; pointer-events:none }
     .toast.show { opacity:1 }
+    .ai-chat-toggle { position:fixed; right:20px; bottom:20px; z-index:7; width:56px; height:56px; border:1px solid #ffffff33; border-radius:50%; background:#182052; color:#fff; box-shadow:0 8px 28px #0006; font-size:22px }
+    .ai-chat-toggle:hover { background:#232E75; color:#fff }
+    .ai-chat-panel { position:fixed; right:20px; bottom:88px; z-index:7; display:flex; flex-direction:column; width:min(390px,calc(100vw - 32px)); height:min(540px,calc(100dvh - 112px)); min-height:0; overflow:hidden; border:1px solid var(--field); border-radius:16px; background:var(--panel); color:var(--ink); box-shadow:0 20px 55px #0007 }
+    .ai-chat-header { display:flex; align-items:center; gap:10px; padding:14px 16px; background:#182052; color:white }
+    .ai-chat-header div { flex:1; min-width:0 }
+    .ai-chat-header strong,.ai-chat-header small { display:block }
+    .ai-chat-header small { color:#cbd5e1; font-size:12px }
+    .ai-chat-close { border:0; color:white; font-size:20px; padding:3px 8px }
+    .ai-chat-close:hover { color:white; background:#ffffff20 }
+    .ai-chat-messages { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:10px; padding:16px }
+    .ai-chat-message { max-width:90%; padding:9px 12px; border-radius:12px; background:var(--well); border:1px solid var(--line); white-space:pre-wrap; overflow-wrap:anywhere }
+    .ai-chat-message.user { align-self:flex-end; background:#182052; color:white; border-color:transparent }
+    .ai-chat-message.error { color:var(--rose); border-color:var(--rose) }
+    .ai-chat-status { min-height:24px; padding:0 16px 4px; color:var(--soft); font-size:12px }
+    .ai-chat-status:not(:empty)::after { content:" •••"; display:inline-block; animation:u215-typing 1s ease-in-out infinite alternate }
+    @keyframes u215-typing { from { opacity:.35; transform:translateY(0) } to { opacity:1; transform:translateY(-3px) } }
+    .ai-chat-form { display:flex; align-items:end; gap:8px; padding:12px; border-top:1px solid var(--line) }
+    .ai-chat-form textarea { flex:1; min-height:42px; max-height:120px; resize:vertical; font:inherit }
+    .ai-chat-form button { min-height:42px; background:#182052; border-color:#182052; color:white; font-weight:600 }
+    .ai-chat-form button:hover { background:#232E75; color:white }
+    /* Lucian UX/UI Prompt #450 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#450 */
+    .u450-top { overflow:hidden; border-radius:50%!important }
+    .u450-top .u450-ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); pointer-events:none }
+    .u450-ring circle { fill:none; stroke-width:2.5 }
+    .u450-ring .track { stroke:var(--line) }
+    .u450-ring .progress { stroke:var(--primary); stroke-linecap:round; stroke-dasharray:122.5; stroke-dashoffset:calc(122.5 * (1 - var(--progress,0))); transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1) }
+    .u450-top.is-fly > svg:not(.u450-ring) { animation:u450-fly .7s cubic-bezier(.5,0,.3,1) }
+    @keyframes u450-fly { 45% { transform:translateY(-30px); opacity:0 } 46% { transform:translateY(26px); opacity:0 } }
+    body.chat-open .u450-top { visibility:hidden }
+    /* Lucian UX/UI Prompt #215 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#215 */
+    .u215-panel { transform-origin:100% 100% }
+    .u215-panel.is-opening { animation:u215-open .5s cubic-bezier(.34,1.45,.64,1) both }
+    @keyframes u215-open { from { opacity:0; transform:translate(12px,40px) scale(.25); border-radius:40px } }
+    .u215-quick { display:flex; gap:6px; flex-wrap:wrap; padding:0 12px 6px }
+    .u215-quick button { padding:5px 9px; border-radius:999px; background:var(--tint); color:var(--cyan); font-size:12px }
+    /* Lucian UX/UI Prompt #078 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#078 */
+    .u078-row { display:flex; align-items:center; gap:5px; max-width:100%; touch-action:pan-y }
+    .u078-row { animation:u078-rise .4s cubic-bezier(.34,1.45,.64,1) both }
+    @keyframes u078-rise { from { opacity:0; transform:translateY(8px) scale(.96) } }
+    .u078-row.user { align-self:flex-end; flex-direction:row-reverse }
+    .u078-row .ai-chat-message { max-width:90%; transition:transform .3s cubic-bezier(.34,1.45,.64,1) }
+    .u078-row.drag .ai-chat-message { transition:none }
+    .u078-reply { flex:none; border:0; padding:4px 6px; color:var(--soft); font-size:15px }
+    .u078-preview { display:flex; align-items:center; gap:8px; margin:0 12px; padding:8px 10px; border-left:3px solid var(--primary); border-radius:6px; background:var(--well); font-size:12px; color:var(--soft) }
+    .u078-preview span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    .u078-preview button { padding:0 5px; border:0 }
+    .u078-quote { display:block; margin-bottom:5px; padding-left:8px; border-left:2px solid currentColor; font-size:12px; opacity:.8 }
+    /* Lucian UX/UI Prompt #005 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#005 */
+    .u005-send { position:relative; width:44px; min-width:44px; height:44px; padding:0; border-radius:50%; overflow:visible }
+    .u005-send svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round }
+    .u005-send.is-sending svg { animation:u005-fly 1.4s cubic-bezier(.45,0,.3,1) both }
+    .u005-send.is-sending::after { content:""; position:absolute; inset:-4px; border:2px dotted var(--cyan); border-radius:50%; animation:u005-spin 1.4s linear infinite }
+    .u005-send.is-done::after { content:"✓"; position:absolute; inset:0; display:grid; place-items:center; border-radius:50%; background:var(--green); color:#052e1b; font-size:21px }
+    @keyframes u005-fly { 25% { transform:translate(-8px,-15px) rotate(-35deg) } 60% { transform:translate(5px,-28px) rotate(15deg) } 100% { transform:translate(30px,-48px) rotate(-25deg); opacity:0 } }
+    @keyframes u005-spin { to { transform:rotate(360deg) } }
+    @media(prefers-reduced-motion:reduce) { .u450-top *, .u215-panel, .ai-chat-status::after, .u078-row, .u078-row *, .u005-send, .u005-send *,.u005-send::after { animation:none!important; transition:none!important } }
+    /* Lucian UX/UI Prompt #409 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#409 */
+    .u409 { position:fixed; z-index:8; left:24px; bottom:24px; width:min(320px,calc(100vw - 32px)); padding-top:44px; color:var(--ink) }
+    .u409-wrap { position:relative; transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s }
+    .u409-card { padding:50px 16px 16px; border:1px solid var(--line); border-radius:22px; text-align:center; background:var(--panel); box-shadow:0 22px 46px -24px #0009; transition:transform .6s cubic-bezier(.34,1.45,.64,1),opacity .4s }
+    .u409-card strong { display:block; font-size:15px }
+    .u409-card p { margin:5px 0 0; color:var(--soft); font-size:12.5px }
+    .u409-act { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px }
+    .u409-act button { min-height:38px; border-radius:11px; font-size:12px; font-weight:600 }
+    .u409-ok { background:var(--primary); border-color:var(--primary); color:white }
+    .u409-ok:hover { background:var(--primary-hover); color:white }
+    .u409-ck { position:absolute; z-index:1; left:50%; top:0; width:88px; height:88px; margin:-44px 0 0 -44px; transform-origin:50% 56%; animation:u409-wob 3.6s ease-in-out infinite 1.2s; filter:drop-shadow(0 6px 7px #0005) }
+    @keyframes u409-wob { 0%,62%,100% { transform:rotate(0) } 68% { transform:rotate(-5deg) scale(1.02) } 76% { transform:rotate(4deg) } 84% { transform:rotate(-2deg) } 92% { transform:rotate(1deg) } }
+    .u409.is-allowed .u409-ck { animation:u409-bite .5s cubic-bezier(.2,.8,.2,1) }
+    @keyframes u409-bite { 30% { transform:scale(.9) rotate(-6deg) } 65% { transform:scale(1.03) rotate(2deg) } }
+    .u409.is-away .u409-wrap { transform:translateY(-30px) scale(.75); opacity:0 }
+    .u409.is-essential .u409-wrap { transform:translateY(18px) scale(.75); opacity:0 }
+    .u409-settings { border:0; padding:0; color:var(--soft); text-decoration:underline; font-size:12px }
+    @media(max-width:480px) { .u409 { left:12px; bottom:12px; width:min(320px,calc(100vw - 90px)) } }
+    /* Lucian UX/UI Prompt #456 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#456 */
+    .u456 { position:relative; flex:1; min-width:0 }
+    .ai-chat-form .u456 textarea { position:relative; display:block; width:100%; background:transparent; z-index:1 }
+    .u456-ov { position:absolute; inset:0; padding:8px 12px; overflow:hidden; pointer-events:none; color:transparent; white-space:pre-wrap; overflow-wrap:break-word; font:inherit; line-height:1.55 }
+    .u456-gh { color:var(--muted); opacity:0; filter:blur(3px); transition:opacity .3s cubic-bezier(.2,.8,.2,1),filter .3s cubic-bezier(.2,.8,.2,1) }
+    .u456.is-ghost .u456-gh { opacity:1; filter:none }
+    .u456-kb { display:inline-block; margin-left:7px; padding:0 5px; border-radius:5px; color:var(--muted); background:var(--hover); font:600 10.5px/18px system-ui,sans-serif; opacity:0; transform:translateY(2px) scale(.6); transition:transform .5s cubic-bezier(.34,1.7,.5,1) .14s,opacity .2s .14s }
+    .u456.is-ghost .u456-kb { opacity:1; transform:none }
+    .u456-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    @media(prefers-reduced-motion:reduce) { .u409 *, .u456 * { animation:none!important; transition:none!important } }
+    @media(max-width:480px) { .ai-chat-panel { right:12px; bottom:84px; width:calc(100vw - 24px); height:min(540px,calc(100dvh - 100px)) } .ai-chat-toggle { right:16px; bottom:16px } }
     .site-footer,#empty { text-align:center; color:var(--soft); padding:30px 0; font-size:13px }
     @media(min-width:901px) {
       body.compact { --rail:70px }
@@ -267,7 +370,7 @@
       <button id="menu" data-icon="menu" aria-label="Ẩn hoặc hiện menu"></button>
       <div class="u429" id="toolSearch">
         <label class="u429-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input class="u429-in" type="search" id="search" role="combobox" aria-label="Tìm trong tất cả công cụ" aria-autocomplete="list" aria-controls="toolSearchResults" aria-expanded="false" placeholder="Tìm công cụ theo tên hoặc số…" autocomplete="off" spellcheck="false"><kbd class="u429-kb" aria-hidden="true">Ctrl K</kbd></label>
-        <div class="u429-dd"><i class="u429-pill" aria-hidden="true"></i><ul class="u429-lb" id="toolSearchResults" role="listbox" aria-label="Kết quả tìm kiếm"></ul></div>
+        <div class="u429-dd"><i class="u429-pill" aria-hidden="true"></i><ul class="u429-lb" id="toolSearchResults" role="listbox" aria-label="Kết quả tìm kiếm"></ul><div class="u092" id="searchEmpty" hidden><div class="u092-art" aria-hidden="true"><svg viewBox="0 0 150 92"><path class="u092-shelf" d="M8 30h134M8 56h134M8 82h134"/><g class="u092-lens"><circle cx="34" cy="38" r="20"/><path d="M48 52l14 14"/></g></svg></div><p class="u092-nt">Không tìm thấy công cụ</p><p class="u092-ns"></p><div class="u092-sgs"></div></div><div class="u092-filter" id="searchFilter"></div></div>
         <p class="u429-live" role="status" aria-live="polite"></p>
       </div>
       <button id="themeToggle" onclick="toggleTheme()" aria-label="Đổi giao diện sáng tối">
@@ -302,7 +405,7 @@
     </section>
   </div>
   <dialog id="reader"></dialog>
-  <button id="up" data-icon="up" hidden title="Về đầu trang" aria-label="Về đầu trang"></button>
+  <button id="up" class="u450-top" data-icon="up" hidden title="Về đầu trang" aria-label="Về đầu trang"><svg class="u450-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="track" cx="22" cy="22" r="19.5"/><circle class="progress" cx="22" cy="22" r="19.5"/></svg></button>
   <div class="wrap u228">
     <div class="heading">
       <h1 id="heading">Tất cả công cụ</h1>
@@ -796,10 +899,20 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
 
 
     <footer class="site-footer">
-      Created by <a href="https://www.facebook.com/congminhnguyenn" target="_blank" rel="noopener noreferrer"><i>Cong Minh Nguyen</i></a>
+      Created by <a href="https://www.facebook.com/congminhnguyenn" target="_blank" rel="noopener noreferrer"><i>Cong Minh Nguyen</i></a> · <button type="button" class="u409-settings" id="storageSettings">Tùy chọn lưu trữ</button>
     </footer>
 
   <div class="toast" id="toast">Đã sao chép lệnh</div>
+  <button type="button" class="ai-chat-toggle" id="aiChatToggle" aria-label="Mở chat AI" aria-expanded="false" aria-controls="aiChatPanel">💬</button>
+  <section class="ai-chat-panel u215-panel" id="aiChatPanel" aria-labelledby="aiChatTitle" hidden>
+    <header class="ai-chat-header"><div><strong id="aiChatTitle">Chat AI</strong><small>MIND THE MINH Studio</small></div><button type="button" class="ai-chat-close" id="aiChatClose" aria-label="Đóng chat">×</button></header>
+    <div class="ai-chat-messages" id="aiChatMessages" role="log" aria-label="Tin nhắn chat" aria-live="polite"></div>
+    <div class="ai-chat-status" id="aiChatStatus" role="status" aria-live="polite"></div>
+    <div class="u215-quick" aria-label="Câu hỏi gợi ý"><button type="button">Cách dùng JSON V3.0?</button><button type="button">Cách xuất Excel?</button></div>
+    <div class="u078-preview" id="aiChatReply" hidden><span id="aiChatReplyText"></span><button type="button" id="aiChatReplyCancel" aria-label="Hủy trả lời">×</button></div>
+    <form class="ai-chat-form" id="aiChatForm"><div class="u456" id="chatGhost"><div class="u456-ov" aria-hidden="true"><span id="chatGhostPrefix"></span><span class="u456-gh"><span id="chatGhostSuffix"></span><kbd class="u456-kb">Tab</kbd></span></div><textarea id="aiChatInput" rows="1" aria-label="Nội dung câu hỏi" aria-describedby="chatGhostHint" placeholder="Nhập câu hỏi…" required></textarea><span class="u456-sr" id="chatGhostHint">Nhấn Tab để chấp nhận gợi ý hoặc Esc để bỏ qua.</span><span class="u456-sr" id="chatGhostLive" role="status"></span></div><button type="submit" id="aiChatSend" class="u005-send" aria-label="Gửi tin nhắn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3 22 12 3 21l3-9-3-9Zm3 9h16"/></svg></button></form>
+  </section>
+  <section class="u409" id="storageNotice" aria-label="Tùy chọn lưu trữ" hidden><div class="u409-wrap"><svg class="u409-ck" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="39" fill="#d9a665"/><circle cx="29" cy="29" r="5" fill="#5d382b"/><circle cx="55" cy="25" r="4" fill="#5d382b"/><circle cx="60" cy="52" r="6" fill="#5d382b"/><circle cx="31" cy="55" r="5" fill="#5d382b"/><circle cx="45" cy="41" r="3" fill="#5d382b"/></svg><div class="u409-card"><strong>Tùy chọn lưu trữ</strong><p>Trang lưu tùy chọn và tiến độ trên trình duyệt. Hiện không có cookie tùy chọn, nên hai lựa chọn có cùng tác dụng.</p><div class="u409-act"><button type="button" id="storageEssential">Chỉ thiết yếu</button><button type="button" class="u409-ok" id="storageAllow">Cho phép tất cả</button></div></div></div></section>
 
   <script src="prompts_data.js"></script>
   <script>
@@ -1020,6 +1133,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     tabs.forEach(tab => tab.onclick = () => selectFilter(tab.dataset.tab));
     function selectFilter(key) {
       filter = key;
+      searchWithinCategory = false;
       search.value = '';
       document.body.classList.remove('drawer');
       refresh();
@@ -1162,10 +1276,40 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     const searchList = byId('toolSearchResults');
     const searchPill = searchRoot.querySelector('.u429-pill');
     const searchLive = searchRoot.querySelector('.u429-live');
+    const searchEmpty = byId('searchEmpty');
+    const searchFilter = byId('searchFilter');
+    let searchWithinCategory = false;
     searchRoot.querySelector('.u429-kb').textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌘K' : 'Ctrl K';
     let searchResults = [];
     let searchActive = -1;
     const searchAliases = {tool2:'xoa trung', tool3a:'kiem tra thieu', tool3b:'kiem tra thieu', tool5b:'kiem tra thieu'};
+    function cardMatchesCategory(card) {
+      if (filter === 'powershell') return !nonShellGroups.has(card.dataset.group);
+      if (filter === 'star') return favorites.has(card.id);
+      return filter === 'all' || card.dataset.group === filter;
+    }
+    function editDistance(a,b) {
+      let row = Array.from({length:b.length + 1},(_,i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const next = [i];
+        for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j-1] + 1,row[j] + 1,row[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+        row = next;
+      }
+      return row[b.length];
+    }
+    function findSearchCorrection(query) {
+      if (query.length < 4 || query.length > 24 || /\s/.test(query)) return '';
+      let best = '', distance = Math.min(2,Math.floor(query.length / 4));
+      for (const card of cards) {
+        for (const word of card.querySelector('.fold span').textContent.match(/[\p{L}\p{N}]+/gu) || []) {
+          const candidate = normalize(word);
+          if (candidate.length < 4 || Math.abs(candidate.length - query.length) > distance || candidate === query) continue;
+          const current = editDistance(query,candidate);
+          if (current > 0 && current <= distance) { best = word; distance = current - 1; if (!distance) return best; }
+        }
+      }
+      return best;
+    }
     function highlightSearch(text, query) {
       const chars = Array.from(text);
       let normalized = '', positions = [];
@@ -1193,12 +1337,37 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     function renderSearch() {
       const query = normalize(search.value.trim());
       if (!query) { searchResults = []; closeSearch(); searchLive.textContent = ''; return; }
-      searchResults = cards.filter(card => card.dataset.search.includes(query) || (searchAliases[card.id] || '').includes(query))
+      if (filter === 'all') searchWithinCategory = false;
+      const allMatches = cards.filter(card => card.dataset.search.includes(query) || (searchAliases[card.id] || '').includes(query));
+      const matching = searchWithinCategory ? allMatches.filter(cardMatchesCategory) : allMatches;
+      searchResults = matching
         .sort((a,b) => Number(!normalize(a.querySelector('.fold span').textContent).startsWith(query)) - Number(!normalize(b.querySelector('.fold span').textContent).startsWith(query))).slice(0,4);
       searchActive = searchResults.length ? 0 : -1;
       searchList.replaceChildren();
-      if (!searchResults.length) {
-        const empty = document.createElement('li'); empty.className = 'u429-no'; empty.textContent = 'Không tìm thấy công cụ phù hợp.'; searchList.append(empty);
+      searchEmpty.hidden = !!matching.length;
+      const suggestions = searchEmpty.querySelector('.u092-sgs'); suggestions.replaceChildren();
+      searchFilter.replaceChildren();
+      if (filter !== 'all') {
+        const chip = document.createElement('button'); chip.type = 'button';
+        const filterLabel = filter === 'powershell' ? 'Công cụ PowerShell' : labels[filter];
+        chip.textContent = searchWithinCategory ? filterLabel + ' ×' : 'Chỉ trong ' + filterLabel;
+        chip.setAttribute('aria-pressed',String(searchWithinCategory));
+        chip.setAttribute('aria-label',(searchWithinCategory ? 'Bỏ lọc ' : 'Lọc theo ') + filterLabel);
+        chip.addEventListener('click',() => { searchWithinCategory = !searchWithinCategory; renderSearch(); search.focus({preventScroll:true}); });
+        searchFilter.append(chip);
+      }
+      if (!matching.length) {
+        searchEmpty.querySelector('.u092-ns').textContent = searchWithinCategory ? 'Thử tìm trên tất cả danh mục.' : 'Thử từ khóa khác hoặc chọn một gợi ý.';
+        function suggestion(label, count, action) {
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'u092-sg';
+          const text = document.createElement('span'); text.textContent = label; button.append(text);
+          if (count != null) { const amount = document.createElement('b'); amount.textContent = count + ' kết quả →'; button.append(amount); }
+          button.addEventListener('click',() => { action(); renderSearch(); search.focus({preventScroll:true}); }); suggestions.append(button);
+        }
+        if (searchWithinCategory && allMatches.length) suggestion('Bỏ lọc danh mục',allMatches.length,() => { searchWithinCategory = false; });
+        const correction = findSearchCorrection(query);
+        if (correction) suggestion('Bạn muốn tìm “' + correction + '”?',null,() => { search.value = correction; });
+        if (!suggestions.children.length) ['PowerShell','JSON','Excel'].forEach(term => suggestion(term,null,() => { search.value = term; searchWithinCategory = false; }));
       }
       searchResults.forEach((card,i) => {
         const option = document.createElement('li'); option.className = 'u429-o'; option.id = 'toolSearchOption' + i; option.setAttribute('role','option'); option.style.setProperty('--i',i);
@@ -1210,7 +1379,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         option.addEventListener('click',() => chooseSearchResult(i)); searchList.append(option);
       });
       searchRoot.classList.add('is-open'); search.setAttribute('aria-expanded','true');
-      markSearch(true); searchLive.textContent = searchResults.length ? searchResults.length + ' kết quả' : 'Không tìm thấy kết quả';
+      markSearch(true); searchLive.textContent = matching.length ? matching.length + ' kết quả' : 'Không tìm thấy kết quả';
     }
     function openSearch() {
       search.focus({preventScroll:true}); search.select();
@@ -1236,7 +1405,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       }
       else if (event.key === 'Enter' && searchRoot.classList.contains('is-open') && searchActive >= 0 && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); chooseSearchResult(searchActive); }
     });
-    searchRoot.querySelector('.u429-dd').addEventListener('mousedown',event => event.preventDefault());
+    searchRoot.querySelector('.u429-dd').addEventListener('mousedown',event => { if (event.target.closest('[role="option"]')) event.preventDefault(); });
     searchRoot.addEventListener('focusout',event => { if (event.relatedTarget && !searchRoot.contains(event.relatedTarget)) closeSearch(); });
     document.addEventListener('pointerdown',event => { if (searchRoot.classList.contains('is-open') && !searchRoot.contains(event.target)) closeSearch(); });
     document.addEventListener('keydown',e=>{
@@ -1263,11 +1432,14 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       byId('foldAll').textContent = closed?'Mở tất cả':'Thu gọn tất cả';
     };
     const upButton = byId('up');
-    upButton.onclick = () => window.scrollTo({
-      top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-    });
+    upButton.onclick = () => {
+      upButton.classList.remove('is-fly'); void upButton.offsetWidth; upButton.classList.add('is-fly');
+      window.scrollTo({top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    };
     function updateUpButton() {
       upButton.hidden = window.scrollY < 240;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      upButton.style.setProperty('--progress', scrollable > 0 ? Math.min(1,Math.max(0,window.scrollY / scrollable)) : 0);
     }
     window.addEventListener('scroll', updateUpButton, { passive: true });
     updateUpButton();
@@ -1810,6 +1982,190 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         updateBadge();
         showStatus('Đã xóa nội dung và danh sách gộp.');
       });
+    })();
+  </script>
+  <script>
+    (() => {
+      const endpoint = 'https://tight-snowflake-08cc.minhnc9504.workers.dev';
+      const toggle = document.getElementById('aiChatToggle');
+      const panel = document.getElementById('aiChatPanel');
+      const close = document.getElementById('aiChatClose');
+      const messages = document.getElementById('aiChatMessages');
+      const status = document.getElementById('aiChatStatus');
+      const form = document.getElementById('aiChatForm');
+      const input = document.getElementById('aiChatInput');
+      const send = document.getElementById('aiChatSend');
+      const replyBox = document.getElementById('aiChatReply');
+      const replyText = document.getElementById('aiChatReplyText');
+      const replyCancel = document.getElementById('aiChatReplyCancel');
+      const quickButtons = [...panel.querySelectorAll('.u215-quick button')];
+      let pending = false;
+      let replyTarget = '', opened = false, closeAnimation = null, doneTimer = 0;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const ghostRoot = document.getElementById('chatGhost');
+      const ghostPrefix = document.getElementById('chatGhostPrefix');
+      const ghostSuffix = document.getElementById('chatGhostSuffix');
+      const ghostLive = document.getElementById('chatGhostLive');
+      const ghostOverlay = ghostRoot.querySelector('.u456-ov');
+      const suggestions = ['Cách dùng JSON V3.0?', 'Cách xuất Excel?', 'Cách tìm file trùng lặp?', 'Kiểm tra file còn thiếu như thế nào?'];
+      let ghost = '', ghostTimer = 0;
+      function hideGhost() {
+        clearTimeout(ghostTimer); ghost = ''; ghostRoot.classList.remove('is-ghost');
+        ghostPrefix.textContent = input.value; ghostSuffix.textContent = ''; ghostLive.textContent = '';
+      }
+      function refreshGhost() {
+        hideGhost();
+        const value = input.value;
+        if (value.length < 2 || input.selectionStart !== value.length || input.selectionEnd !== value.length) return;
+        const match = suggestions.find(item => item.length > value.length && item.toLocaleLowerCase('vi').startsWith(value.toLocaleLowerCase('vi')));
+        if (!match) return;
+        ghostTimer = setTimeout(() => {
+          if (document.activeElement !== input || input.value !== value || input.selectionStart !== value.length || input.selectionEnd !== value.length) return;
+          ghost = match.slice(value.length); ghostPrefix.textContent = value; ghostSuffix.textContent = ghost;
+          ghostOverlay.scrollTop = input.scrollTop; ghostRoot.classList.add('is-ghost'); ghostLive.textContent = 'Gợi ý: ' + ghost;
+        }, reducedMotion.matches ? 0 : 420);
+      }
+      input.addEventListener('input', refreshGhost);
+      input.addEventListener('scroll', () => { ghostOverlay.scrollTop = input.scrollTop; ghostOverlay.scrollLeft = input.scrollLeft; });
+      input.addEventListener('click', () => { if (input.selectionStart !== input.value.length || input.selectionEnd !== input.value.length) hideGhost(); });
+      input.addEventListener('blur', hideGhost);
+      input.addEventListener('keydown', event => {
+        if (!ghost || event.isComposing || event.keyCode === 229) return;
+        if ((event.key === 'Tab' && !event.shiftKey) || (event.key === 'ArrowRight' && input.selectionStart === input.value.length && input.selectionEnd === input.value.length)) {
+          event.preventDefault(); input.value += ghost; hideGhost(); input.setSelectionRange(input.value.length,input.value.length); ghostLive.textContent = 'Đã chấp nhận gợi ý.';
+        } else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); hideGhost(); }
+      });
+
+      function setOpen(open) {
+        opened = open;
+        if (closeAnimation) { closeAnimation.cancel(); closeAnimation = null; }
+        document.body.classList.toggle('chat-open',open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Đóng chat AI' : 'Mở chat AI');
+        if (open) {
+          panel.hidden = false; panel.inert = false;
+          panel.classList.remove('is-opening'); void panel.offsetWidth; panel.classList.add('is-opening');
+          input.focus({preventScroll:true});
+        } else {
+          hideGhost();
+          panel.inert = true; toggle.focus({preventScroll:true});
+          if (!reducedMotion.matches && panel.animate) {
+            closeAnimation = panel.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translate(12px,40px) scale(.25)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+            closeAnimation.onfinish = () => { if (!opened) panel.hidden = true; closeAnimation = null; };
+          } else panel.hidden = true;
+        }
+      }
+      function clearReply() { replyTarget = ''; replyBox.hidden = true; replyText.textContent = ''; }
+      function setReply(text) { replyTarget = text; replyText.textContent = 'Trả lời: ' + text; replyBox.hidden = false; input.focus({preventScroll:true}); }
+      function addMessage(text, type, quote) {
+        const row = document.createElement('div');
+        row.className = 'u078-row' + (type === 'user' ? ' user' : '');
+        const message = document.createElement('div');
+        message.className = 'ai-chat-message' + (type ? ' ' + type : '');
+        if (quote) { const quoted = document.createElement('span'); quoted.className = 'u078-quote'; quoted.textContent = quote; message.append(quoted); }
+        message.append(document.createTextNode(text));
+        row.append(message);
+        if (type !== 'error') {
+          const reply = document.createElement('button'); reply.type = 'button'; reply.className = 'u078-reply'; reply.setAttribute('aria-label','Trả lời tin nhắn này'); reply.textContent = '↩';
+          reply.addEventListener('click',() => setReply(text)); row.append(reply);
+          let startX = 0, startY = 0, distance = 0, dragging = false;
+          message.addEventListener('pointerdown',event => { if (event.pointerType === 'touch' || event.pointerType === 'pen') { startX = event.clientX; startY = event.clientY; distance = 0; dragging = true; } });
+          message.addEventListener('pointermove',event => {
+            if (!dragging) return;
+            const dx = event.clientX - startX;
+            if (Math.abs(event.clientY - startY) > 20 && Math.abs(dx) < 20) { dragging = false; return; }
+            distance = Math.max(0,dx); row.classList.add('drag'); message.style.transform = 'translateX(' + Math.min(75,distance) + 'px)';
+          });
+          const finish = event => { if (!dragging) return; dragging = false; row.classList.remove('drag'); message.style.transform = ''; if (event.type === 'pointerup' && distance >= 60) setReply(text); };
+          message.addEventListener('pointerup',finish); message.addEventListener('pointercancel',finish);
+        }
+        messages.append(row);
+        messages.scrollTop = messages.scrollHeight;
+      }
+      addMessage('Xin chào! Bạn cần hỗ trợ gì?');
+      toggle.addEventListener('click', () => setOpen(!opened));
+      close.addEventListener('click', () => setOpen(false));
+      replyCancel.addEventListener('click',() => { clearReply(); input.focus(); });
+      quickButtons.forEach(button => button.addEventListener('click',() => { hideGhost(); input.value = button.textContent; form.requestSubmit(); }));
+      panel.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { event.stopPropagation(); if (replyTarget) { clearReply(); input.focus(); } else setOpen(false); }
+      });
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+          event.preventDefault();
+          form.requestSubmit();
+        }
+      });
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const question = input.value.trim();
+        if (!question || pending) return;
+        const quote = replyTarget;
+        const messageBody = quote ? 'Trả lời tin nhắn sau:\n' + quote + '\n\nCâu hỏi: ' + question : question;
+        clearReply();
+        pending = true;
+        send.disabled = true;
+        quickButtons.forEach(button => button.disabled = true);
+        clearTimeout(doneTimer); send.classList.remove('is-done'); send.classList.add('is-sending');
+        input.value = '';
+        hideGhost();
+        addMessage(question, 'user', quote);
+        status.textContent = 'AI đang gõ…';
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message: messageBody})
+          });
+          let data;
+          try { data = await response.json(); }
+          catch { throw new Error('Máy chủ trả về dữ liệu không hợp lệ (HTTP ' + response.status + ').'); }
+          if (data && data.error) throw new Error(typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
+          if (!response.ok) throw new Error('Máy chủ trả về lỗi HTTP ' + response.status + '.');
+          if (typeof data?.reply !== 'string' || !data.reply.trim()) throw new Error('Máy chủ không trả về nội dung phản hồi hợp lệ.');
+          addMessage(data.reply);
+          send.classList.remove('is-sending'); send.classList.add('is-done');
+          doneTimer = setTimeout(() => send.classList.remove('is-done'), 900);
+        } catch (error) {
+          const detail = error instanceof TypeError ? 'Không thể kết nối tới máy chủ. Hãy kiểm tra mạng và cấu hình CORS của Worker.' : error.message;
+          addMessage('Không thể nhận phản hồi. ' + detail, 'error');
+        } finally {
+          status.textContent = '';
+          send.classList.remove('is-sending');
+          pending = false;
+          send.disabled = false;
+          quickButtons.forEach(button => button.disabled = false);
+        }
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const notice = document.getElementById('storageNotice');
+      const settings = document.getElementById('storageSettings');
+      const essential = document.getElementById('storageEssential');
+      const allow = document.getElementById('storageAllow');
+      const key = 'mp4_storage_choice';
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let timer = 0;
+      function showNotice(focus = false) {
+        clearTimeout(timer); notice.classList.remove('is-allowed','is-away','is-essential');
+        notice.hidden = false; essential.disabled = false; allow.disabled = false;
+        if (focus) essential.focus({preventScroll:true});
+      }
+      function saveChoice(choice) {
+        prefs.setItem(key,choice); essential.disabled = true; allow.disabled = true;
+        if (choice === 'all') notice.classList.add('is-allowed');
+        const delay = reducedMotion.matches ? 0 : choice === 'all' ? 500 : 0;
+        timer = setTimeout(() => {
+          notice.classList.add(choice === 'all' ? 'is-away' : 'is-essential');
+          timer = setTimeout(() => { notice.hidden = true; settings.focus({preventScroll:true}); },reducedMotion.matches ? 0 : 600);
+        },delay);
+      }
+      essential.addEventListener('click',() => saveChoice('essential'));
+      allow.addEventListener('click',() => saveChoice('all'));
+      settings.addEventListener('click',() => showNotice(true));
+      if (!['essential','all'].includes(prefs.getItem(key))) showNotice();
     })();
   </script>
 </body>
