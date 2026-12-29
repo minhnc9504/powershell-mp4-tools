@@ -194,6 +194,13 @@
     #up:hover { background:var(--tint); border-color:var(--cyan) }
     .toast { left:50%; transform:translateX(-50%); padding:10px 16px; opacity:0; pointer-events:none }
     .toast.show { opacity:1 }
+    .toast-stack { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; width:max-content; max-width:min(90vw,520px); pointer-events:none }
+    .toast-item { display:flex; align-items:flex-start; gap:9px; padding:11px 15px; border:1px solid var(--line); border-left:4px solid var(--toast-color); border-radius:10px; background:var(--panel); color:var(--ink); box-shadow:0 6px 24px #0004; font-size:14px; overflow-wrap:anywhere; animation:toast-in .2s ease both }
+    .toast-item.success { --toast-color:#22a565 } .toast-item.info { --toast-color:#4084e8 } .toast-item.warning { --toast-color:#e5a221 } .toast-item.error { --toast-color:#e45159 }
+    .toast-item .toast-icon { color:var(--toast-color); flex:none; font-weight:bold }
+    .toast-item.leaving { opacity:0; transform:translateY(8px); transition:opacity .2s ease,transform .2s ease }
+    @keyframes toast-in { from { opacity:0; transform:translateY(8px) } }
+    @media (prefers-reduced-motion:reduce) { .toast-item { animation:none } .toast-item.leaving { transition:none } }
     .ai-chat-toggle { position:fixed; right:20px; bottom:20px; z-index:7; width:56px; height:56px; border:1px solid #ffffff33; border-radius:50%; background:#182052; color:#fff; box-shadow:0 8px 28px #0006; font-size:22px }
     .ai-chat-toggle:hover { background:#232E75; color:#fff }
     .ai-chat-panel { position:fixed; right:20px; bottom:88px; z-index:7; display:flex; flex-direction:column; width:min(390px,calc(100vw - 32px)); height:min(540px,calc(100dvh - 112px)); min-height:0; overflow:hidden; border:1px solid var(--field); border-radius:16px; background:var(--panel); color:var(--ink); box-shadow:0 20px 55px #0007 }
@@ -924,7 +931,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       Created by <a href="https://www.facebook.com/congminhnguyenn" target="_blank" rel="noopener noreferrer"><i>Cong Minh Nguyen</i></a> · <button type="button" class="u409-settings" id="storageSettings">Tùy chọn lưu trữ</button>
     </footer>
 
-  <div class="toast" id="toast">Đã sao chép lệnh</div>
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite" aria-relevant="additions"></div>
   <button type="button" class="ai-chat-toggle" id="aiChatToggle" aria-label="Mở chat AI" aria-expanded="false" aria-controls="aiChatPanel">💬</button>
   <section class="ai-chat-panel u215-panel" id="aiChatPanel" aria-labelledby="aiChatTitle" hidden>
     <header class="ai-chat-header"><div><strong id="aiChatTitle">Chat AI</strong><small>MIND THE MINH Studio</small></div><button type="button" class="ai-chat-expand" id="aiChatExpand" title="Phóng to / Thu nhỏ" aria-label="Phóng to / Thu nhỏ" aria-pressed="false">⤢</button><button type="button" class="ai-chat-close" id="aiChatClose" aria-label="Đóng chat">×</button></header>
@@ -947,8 +954,17 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     const deleteListEl = document.getElementById('deleteList');
     const deleteCountEl = document.getElementById('deleteCount');
     const cmd8El = document.getElementById('cmd8');
-    const toastEl = document.getElementById('toast');
-    let toastTimer;
+    const toastStack = document.getElementById('toastStack');
+    window.notify = (message, type = 'info') => {
+      const icons = {success:'✓', info:'ℹ', warning:'⚠', error:'✕'};
+      if (!Object.hasOwn(icons,type)) type = 'info';
+      const item = document.createElement('div');
+      item.className = 'toast-item ' + type;
+      const icon = document.createElement('span'); icon.className = 'toast-icon'; icon.setAttribute('aria-hidden','true'); icon.textContent = icons[type];
+      const text = document.createElement('span'); text.textContent = message;
+      item.append(icon,text); toastStack.append(item);
+      setTimeout(() => { item.classList.add('leaving'); setTimeout(() => item.remove(),200); },2500);
+    };
 
     // Trình duyệt có thể chặn localStorage khi mở file trực tiếp.
     const sessionPrefs = new Map();
@@ -980,6 +996,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
     function toggleTheme() {
       const current = htmlEl.getAttribute('data-theme') || 'dark';
       applyTheme(current === 'dark' ? 'light' : 'dark');
+      notify(current === 'dark' ? 'Đã bật giao diện Sáng' : 'Đã bật giao diện Tối', 'info');
     }
 
     const savedStart = prefs.getItem('ps_mp4_start');
@@ -1001,6 +1018,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       button.onclick = () => {
         [startEl.value, endEl.value] = button.dataset.range.split(',');
         updateCommands();
+        notify('🎯 Đã áp dụng phạm vi: ' + button.textContent.trim(), 'info');
       };
     });
 
@@ -1229,6 +1247,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         if (favorites.has(card.id)) favorites.delete(card.id);
         else favorites.add(card.id);
         star.setAttribute('aria-pressed',favorites.has(card.id));
+        notify(favorites.has(card.id) ? '⭐ Đã thêm vào Yêu thích' : '☆ Đã bỏ khỏi Yêu thích', 'info');
         prefs.setItem('mp4_favorites',[...favorites].join(','));
         if (!modal.open) refresh();
       });
@@ -1452,6 +1471,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       const closed = cards.some(c=>!c.hidden&&!c.classList.contains('folded'));
       cards.filter(c=>!c.hidden).forEach(c=>fold(c,closed));
       byId('foldAll').textContent = closed?'Mở tất cả':'Thu gọn tất cả';
+      notify(closed ? 'Đã thu gọn tất cả' : 'Đã mở rộng tất cả', 'info');
     };
     const upButton = byId('up');
     upButton.onclick = () => {
@@ -1535,24 +1555,29 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       presets.forEach(button => button.addEventListener('click', () => {
         step.value = button.dataset.step;
         updateEnd();
+        notify('🎯 Đã áp dụng phạm vi: PROMPT ' + pad(start.valueAsNumber) + ' – ' + pad(end.valueAsNumber), 'info');
       }));
       previous.onclick = () => {
         start.value = Math.max(1, start.valueAsNumber - step.valueAsNumber);
         updateEnd();
+        notify('➡️ Đã chuyển phạm vi sang PROMPT ' + pad(start.valueAsNumber) + ' – ' + pad(end.valueAsNumber), 'info');
       };
-      next.onclick = () => {
+      function advance(announce = true) {
         start.value = end.valueAsNumber + 1;
         updateEnd();
-      };
+        if (announce) notify('➡️ Đã chuyển phạm vi sang PROMPT ' + pad(start.valueAsNumber) + ' – ' + pad(end.valueAsNumber), 'info');
+      }
+      next.onclick = () => advance();
       copyNext.onclick = () => {
         const current = preview.textContent;
+        const batch = pad(start.valueAsNumber) + '–' + pad(end.valueAsNumber);
         copying = true;
         render();
         copyCommand(copyNext, current, success => {
           copying = false;
           if (success && preview.textContent === current && !next.disabled) {
-            next.onclick();
-            showToast('Đã copy!');
+            advance(false);
+            notify('⚡ Đã copy lô ' + batch + ' & chuyển sang lô tiếp theo!', 'success');
           } else {
             render();
             if (success) showToast('Đã copy! Phạm vi đã thay đổi nên không chuyển lô.');
@@ -1563,6 +1588,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         if (start.valueAsNumber > 1 && !confirm('Đặt lại phạm vi về 001?')) return;
         start.value = 1;
         updateEnd();
+        notify('🔄 Đã đặt lại phạm vi về mặc định', 'warning');
       };
       render();
     }
@@ -1603,6 +1629,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       buttons.forEach(b => b.onclick = () => {
         minutes.value = b.dataset.minutes;
         render();
+        notify('🎯 Đã áp dụng phạm vi: ' + b.dataset.minutes + ' phút', 'info');
       });
       minutes.addEventListener('input', render);
       render();
@@ -1678,24 +1705,21 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         start.value = start.defaultValue;
         end.value = end.defaultValue;
         renderPrompt();
+        notify('🔄 Đã đặt lại phạm vi về mặc định', 'warning');
       });
       next.addEventListener('click', () => {
         const z = end.valueAsNumber;
         start.valueAsNumber = z + 1;
         end.valueAsNumber = z + 50;
         renderPrompt();
+        notify('➡️ Đã chuyển phạm vi sang PROMPT ' + start.value + ' – ' + end.value, 'info');
       });
       [start, end, list].forEach(input => input.addEventListener('input', renderPrompt));
       renderPrompt();
 
     }
 
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
-    }
+    function showToast(msg) { notify(msg, 'info'); }
 
     function copyCommand(btn, command, onComplete) {
       const box = btn.closest('.card').querySelector('.cmd-box');
@@ -1707,7 +1731,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       const onSuccess = () => {
         btn.textContent = 'Đã copy';
         btn.classList.add('copied');
-        showToast('✓ Đã sao chép nội dung vào Clipboard');
+        if (!onComplete) notify('📋 Đã sao chép lệnh vào bộ nhớ tạm!', 'success');
         clearTimeout(btn.copyTimer);
         btn.copyTimer = setTimeout(() => {
           btn.textContent = btn.dataset.label;
@@ -1728,7 +1752,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         btn.focus();
         if (ok) onSuccess();
         else {
-          showToast('Không thể sao chép tự động. Hãy chọn nội dung và nhấn Ctrl+C.');
+          notify('Không thể sao chép tự động. Hãy chọn nội dung và nhấn Ctrl+C.', 'error');
           if (onComplete) onComplete(false);
         }
       };
@@ -1753,6 +1777,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         var box = el('statusBox');
         box.textContent = msg;
         box.className = 'status ' + (isError ? 'err' : 'ok');
+        if (isError) notify(msg, 'error');
       }
 
       function detectRange(data) {
@@ -1974,6 +1999,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         input.value = '';
         updateBadge();
         showStatus('Đã nối thêm ' + batch.length + ' prompt.');
+        notify('✅ Đã nối thêm ' + batch.length + ' prompt! Tổng cộng: ' + accumulatedData.length + ' prompt (' + detectRange(accumulatedData) + ')', 'success');
       });
       function exportFiles(formats) {
         const data = input.value.trim() ? accumulatedData.concat(parseJson(input.value)) : accumulatedData;
@@ -1982,6 +2008,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
           .filter(Boolean).join('_').replace(/[\\/:*?"<>|]/g, '_');
         for (const ext of formats) {
           downloadBlob(ext === 'xlsx' ? generateXlsx(data) : generateCsv(data), base + '.' + ext);
+          notify('⬇️ Đang tải xuống ' + base + '.' + ext + ' (' + data.length + ' prompt)...', 'success');
         }
         showStatus('Đã yêu cầu tải ' + formats.join(' và ') + ' (' + data.length + ' prompt).' +
           (formats.length === 2 ? ' Nếu chỉ nhận một file, hãy cho phép tải nhiều tệp hoặc bấm nút tải riêng.' : ''));
@@ -1993,6 +2020,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         const range = (el('fileRange').value.trim() || detectRange(data)).replace(/[\\/:*?"<>|]/g, '_');
         const filename = [project, 'Flow', range, '2columns'].filter(Boolean).join('_') + '.json';
         downloadBlob(new Blob([JSON.stringify(data, null, 2)], {type:'application/json;charset=utf-8'}), filename);
+        notify('⬇️ Đang tải xuống ' + filename + ' (' + data.length + ' prompt)...', 'success');
         showStatus('✅ Đã yêu cầu tải JSON (' + data.length + ' prompt).');
       });
       bind('btnXlsx', () => exportFiles(['xlsx']));
@@ -2003,6 +2031,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         el('fileRange').value = '';
         updateBadge();
         showStatus('Đã xóa nội dung và danh sách gộp.');
+        notify('🗑️ Đã xóa trắng toàn bộ dữ liệu tạm', 'warning');
       });
     })();
   </script>
@@ -2118,11 +2147,12 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         flush(); return root;
       }
       async function copyText(text) {
-        try { await navigator.clipboard.writeText(text); return true; }
+        try { await navigator.clipboard.writeText(text); notify('📋 Đã sao chép lệnh vào bộ nhớ tạm!', 'success'); return true; }
         catch {
           const area = document.createElement('textarea'); area.value = text; area.style.cssText = 'position:fixed;left:-9999px'; document.body.append(area); area.select();
           let ok = false; try { ok = document.execCommand('copy'); } catch {} area.remove();
-          if (!ok) status.textContent = 'Không thể sao chép. Hãy kiểm tra quyền clipboard.';
+          if (!ok) { status.textContent = 'Không thể sao chép. Hãy kiểm tra quyền clipboard.'; notify(status.textContent, 'error'); }
+          else notify('📋 Đã sao chép lệnh vào bộ nhớ tạm!', 'success');
           return ok;
         }
       }
@@ -2245,6 +2275,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         } catch (error) {
           const detail = error instanceof TypeError ? 'Không thể kết nối tới máy chủ. Hãy kiểm tra mạng và cấu hình CORS của Worker.' : error.message;
           addMessage('Không thể nhận phản hồi. ' + detail, 'error');
+          notify('Không thể nhận phản hồi. ' + detail, 'error');
         } finally {
           status.textContent = '';
           send.classList.remove('is-sending');
