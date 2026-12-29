@@ -4,30 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MIND THE MINH Studio — AI Video &amp; Automation Workspace</title>
-  <link rel="icon" type="image/png" href="mindtheminh.png">
-  <script>
-    (() => {
-      const icon = document.querySelector('link[rel="icon"]');
-      const image = new Image();
-      image.onload = () => {
-        try {
-          const size = 128;
-          const canvas = document.createElement('canvas');
-          canvas.width = canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          if (!ctx || typeof ctx.roundRect !== 'function') return;
-          ctx.beginPath();
-          ctx.roundRect(0, 0, size, size, size * 0.24);
-          ctx.clip();
-          ctx.drawImage(image, 0, 0, size, size);
-          icon.href = canvas.toDataURL('image/png');
-        } catch (_) {
-          // Keep the original favicon if canvas export is unavailable.
-        }
-      };
-      image.src = 'mindtheminh.png';
-    })();
-  </script>
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
   <style>
     :root {
       color-scheme: dark;
