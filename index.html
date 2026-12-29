@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MIND THE MINH Studio — AI Video &amp; Automation Workspace</title>
   <link rel="icon" type="image/png" href="mindtheminh.png">
+  <script>
+    (() => {
+      const icon = document.querySelector('link[rel="icon"]');
+      const image = new Image();
+      image.onload = () => {
+        try {
+          const size = 128;
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx || typeof ctx.roundRect !== 'function') return;
+          ctx.beginPath();
+          ctx.roundRect(0, 0, size, size, size * 0.24);
+          ctx.clip();
+          ctx.drawImage(image, 0, 0, size, size);
+          icon.href = canvas.toDataURL('image/png');
+        } catch (_) {
+          // Keep the original favicon if canvas export is unavailable.
+        }
+      };
+      image.src = 'mindtheminh.png';
+    })();
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -197,6 +220,10 @@
     .ai-chat-toggle { position:fixed; right:20px; bottom:20px; z-index:7; width:56px; height:56px; border:1px solid #ffffff33; border-radius:50%; background:#182052; color:#fff; box-shadow:0 8px 28px #0006; font-size:22px }
     .ai-chat-toggle:hover { background:#232E75; color:#fff }
     .ai-chat-panel { position:fixed; right:20px; bottom:88px; z-index:7; display:flex; flex-direction:column; width:min(390px,calc(100vw - 32px)); height:min(540px,calc(100dvh - 112px)); min-height:0; overflow:hidden; border:1px solid var(--field); border-radius:16px; background:var(--panel); color:var(--ink); box-shadow:0 20px 55px #0007 }
+    .ai-chat-panel { transition:all .25s ease }
+    .ai-chat-panel.expanded { width:min(680px,92vw); height:min(82vh,760px) }
+    .ai-chat-expand { border:0; color:white; font-size:21px; padding:3px 8px }
+    .ai-chat-expand:hover { color:white; background:#ffffff20 }
     .ai-chat-header { display:flex; align-items:center; gap:10px; padding:14px 16px; background:#182052; color:white }
     .ai-chat-header div { flex:1; min-width:0 }
     .ai-chat-header strong,.ai-chat-header small { display:block }
@@ -207,6 +234,24 @@
     .ai-chat-message { max-width:90%; padding:9px 12px; border-radius:12px; background:var(--well); border:1px solid var(--line); white-space:pre-wrap; overflow-wrap:anywhere }
     .ai-chat-message.user { align-self:flex-end; background:#182052; color:white; border-color:transparent }
     .ai-chat-message.error { color:var(--rose); border-color:var(--rose) }
+    .ai-response { max-width:90%; min-width:0 }
+    .u078-row .ai-response .ai-chat-message { max-width:100%; white-space:normal; line-height:1.6 }
+    .ai-response p { margin:0 0 .65em; white-space:pre-wrap }
+    .ai-response p:last-child,.ai-response ul:last-child,.ai-response ol:last-child { margin-bottom:0 }
+    .ai-response ul,.ai-response ol { margin:.4em 0 .8em; padding-left:1.5em }
+    .ai-response code { font-family:monospace; background:var(--tint); border-radius:4px; padding:2px 4px }
+    .ai-code { position:relative; margin:.6em 0; min-width:0 }
+    .ai-code pre { margin:0; padding:38px 12px 12px; overflow:auto; background:#111827; color:#e5e7eb; border-radius:8px; white-space:pre; line-height:1.5 }
+    .ai-code pre code { padding:0; background:none; color:inherit }
+    .ai-code-copy { position:absolute; right:6px; top:6px; padding:3px 8px; font-size:12px; color:#e5e7eb; background:#374151; border:0; border-radius:5px }
+    .ai-actions { display:flex; gap:2px; padding:3px 0 0; position:relative }
+    .ai-actions button { display:grid; place-items:center; width:28px; height:28px; padding:5px; border:0; border-radius:6px; background:transparent; color:var(--soft) }
+    .ai-actions button:hover,.ai-actions button[aria-pressed="true"] { background:var(--tint); color:var(--cyan) }
+    .ai-actions svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+    .ai-actions .copied { color:#22a565 }
+    .ai-more-wrap { position:relative }
+    .ai-menu { position:absolute; z-index:3; bottom:30px; left:0; width:210px; padding:4px; border:1px solid var(--line); border-radius:8px; background:var(--panel); box-shadow:0 8px 25px #0004 }
+    .ai-menu button { display:block; width:100%; height:auto; padding:8px; text-align:left; font-size:12px; color:var(--ink) }
     .ai-chat-status { min-height:24px; padding:0 16px 4px; color:var(--soft); font-size:12px }
     .ai-chat-status:not(:empty)::after { content:" •••"; display:inline-block; animation:u215-typing 1s ease-in-out infinite alternate }
     @keyframes u215-typing { from { opacity:.35; transform:translateY(0) } to { opacity:1; transform:translateY(-3px) } }
@@ -905,7 +950,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
   <div class="toast" id="toast">Đã sao chép lệnh</div>
   <button type="button" class="ai-chat-toggle" id="aiChatToggle" aria-label="Mở chat AI" aria-expanded="false" aria-controls="aiChatPanel">💬</button>
   <section class="ai-chat-panel u215-panel" id="aiChatPanel" aria-labelledby="aiChatTitle" hidden>
-    <header class="ai-chat-header"><div><strong id="aiChatTitle">Chat AI</strong><small>MIND THE MINH Studio</small></div><button type="button" class="ai-chat-close" id="aiChatClose" aria-label="Đóng chat">×</button></header>
+    <header class="ai-chat-header"><div><strong id="aiChatTitle">Chat AI</strong><small>MIND THE MINH Studio</small></div><button type="button" class="ai-chat-expand" id="aiChatExpand" title="Phóng to / Thu nhỏ" aria-label="Phóng to / Thu nhỏ" aria-pressed="false">⤢</button><button type="button" class="ai-chat-close" id="aiChatClose" aria-label="Đóng chat">×</button></header>
     <div class="ai-chat-messages" id="aiChatMessages" role="log" aria-label="Tin nhắn chat" aria-live="polite"></div>
     <div class="ai-chat-status" id="aiChatStatus" role="status" aria-live="polite"></div>
     <div class="u215-quick" aria-label="Câu hỏi gợi ý"><button type="button">Cách dùng JSON V3.0?</button><button type="button">Cách xuất Excel?</button></div>
@@ -1990,6 +2035,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       const toggle = document.getElementById('aiChatToggle');
       const panel = document.getElementById('aiChatPanel');
       const close = document.getElementById('aiChatClose');
+      const expand = document.getElementById('aiChatExpand');
       const messages = document.getElementById('aiChatMessages');
       const status = document.getElementById('aiChatStatus');
       const form = document.getElementById('aiChatForm');
@@ -2057,14 +2103,102 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       }
       function clearReply() { replyTarget = ''; replyBox.hidden = true; replyText.textContent = ''; }
       function setReply(text) { replyTarget = text; replyText.textContent = 'Trả lời: ' + text; replyBox.hidden = false; input.focus({preventScroll:true}); }
-      function addMessage(text, type, quote) {
+      // Build the formatted output entirely with DOM text nodes; AI content is never HTML.
+      function formatMarkdown(text) {
+        const root = document.createElement('div');
+        function inline(parent, value) {
+          const pattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*)/g;
+          let last = 0, match;
+          while ((match = pattern.exec(value))) {
+            parent.append(document.createTextNode(value.slice(last, match.index)));
+            const node = document.createElement(match[0][0] === '`' ? 'code' : 'strong');
+            node.textContent = match[0][0] === '`' ? match[0].slice(1,-1) : match[0].slice(2,-2);
+            parent.append(node); last = pattern.lastIndex;
+          }
+          parent.append(document.createTextNode(value.slice(last)));
+        }
+        const lines = text.replace(/\r\n?/g,'\n').split('\n');
+        let paragraph = [], list = null;
+        function flush() { if (paragraph.length) { const p = document.createElement('p'); inline(p,paragraph.join('\n')); root.append(p); paragraph = []; } }
+        for (let i = 0; i < lines.length; i++) {
+          if (/^\s*```/.test(lines[i])) {
+            flush(); list = null; const codeLines = [];
+            while (++i < lines.length && !/^\s*```\s*$/.test(lines[i])) codeLines.push(lines[i]);
+            const wrap = document.createElement('div'), pre = document.createElement('pre'), code = document.createElement('code'), button = document.createElement('button');
+            wrap.className = 'ai-code'; button.type = 'button'; button.className = 'ai-code-copy'; button.textContent = 'Copy';
+            code.textContent = codeLines.join('\n'); pre.append(code); wrap.append(button,pre); root.append(wrap);
+            button.addEventListener('click', async () => { if (await copyText(code.textContent)) { button.textContent = 'Đã sao chép'; setTimeout(() => button.textContent = 'Copy',1500); } });
+          } else {
+            const item = lines[i].match(/^\s*(?:([-*])\s+|(\d+)\.\s+)(.*)$/);
+            if (item) {
+              flush(); const tag = item[2] ? 'OL' : 'UL';
+              if (!list || list.tagName !== tag) { list = document.createElement(tag.toLowerCase()); if (item[2]) list.start = Number(item[2]); root.append(list); }
+              const li = document.createElement('li'); inline(li,item[3]); list.append(li);
+            } else if (!lines[i].trim()) { flush(); list = null; }
+            else { list = null; paragraph.push(lines[i]); }
+          }
+        }
+        flush(); return root;
+      }
+      async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); return true; }
+        catch {
+          const area = document.createElement('textarea'); area.value = text; area.style.cssText = 'position:fixed;left:-9999px'; document.body.append(area); area.select();
+          let ok = false; try { ok = document.execCommand('copy'); } catch {} area.remove();
+          if (!ok) status.textContent = 'Không thể sao chép. Hãy kiểm tra quyền clipboard.';
+          return ok;
+        }
+      }
+      const icons = {
+        copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>',
+        check:'<path d="m5 12 4 4L19 6"/>',
+        like:'<path d="M7 10v10H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h3Zm0 0 4-7c.5-1 2-1 2.5 0 .4 1 .1 3-.5 5h5a3 3 0 0 1 3 3l-1 6a3 3 0 0 1-3 3H7"/>',
+        dislike:'<path d="M7 14V4H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3Zm0 0 4 7c.5 1 2 1 2.5 0 .4-1 .1-3-.5-5h5a3 3 0 0 0 3-3l-1-6a3 3 0 0 0-3-3H7"/>',
+        speaker:'<path d="M4 10v4h4l5 4V6L8 10H4Zm12-1a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',
+        stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>',
+        share:'<path d="M12 16V3m-4 4 4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+        more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+      };
+      let speaking = null;
+      function actionButton(label, icon) {
+        const b = document.createElement('button'); b.type = 'button'; b.title = label; b.setAttribute('aria-label',label);
+        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[icon] + '</svg>'; return b;
+      }
+      function setIcon(button, icon) { button.querySelector('svg').innerHTML = icons[icon]; }
+      function addActions(container, row, text, question, messageBody) {
+        const bar = document.createElement('div'); bar.className = 'ai-actions';
+        const copy = actionButton('Sao chép','copy'), like = actionButton('Thích','like'), dislike = actionButton('Không thích','dislike'), read = actionButton('Đọc giọng nói','speaker'), share = actionButton('Chia sẻ','share'), more = actionButton('Tùy chọn khác','more');
+        copy.addEventListener('click',async () => { if (!await copyText(text)) return; setIcon(copy,'check'); copy.classList.add('copied'); copy.title = 'Đã sao chép'; copy.setAttribute('aria-label',copy.title); setTimeout(() => { setIcon(copy,'copy'); copy.classList.remove('copied'); copy.title = 'Sao chép'; copy.setAttribute('aria-label',copy.title); },1500); });
+        [like,dislike].forEach(button => { button.setAttribute('aria-pressed','false'); button.addEventListener('click',() => { const selected = button.getAttribute('aria-pressed') !== 'true'; like.setAttribute('aria-pressed','false'); dislike.setAttribute('aria-pressed','false'); button.setAttribute('aria-pressed',String(selected)); }); });
+        function resetSpeech() { setIcon(read,'speaker'); read.setAttribute('aria-pressed','false'); read.title = 'Đọc giọng nói'; read.setAttribute('aria-label',read.title); if (speaking === read) speaking = null; }
+        read.setAttribute('aria-pressed','false');
+        read.addEventListener('click',() => {
+          if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { status.textContent = 'Trình duyệt không hỗ trợ đọc giọng nói.'; return; }
+          if (speaking === read) { speechSynthesis.cancel(); resetSpeech(); return; }
+          if (speaking) { const previous = speaking; speechSynthesis.cancel(); setIcon(previous,'speaker'); previous.setAttribute('aria-pressed','false'); previous.title = 'Đọc giọng nói'; previous.setAttribute('aria-label',previous.title); }
+          const plain = text.replace(/```[^\n]*\n?/g,'').replace(/[`*#_~]/g,'').replace(/^\s*(?:[-+]\s+|\d+\.\s+)/gm,'');
+          const utterance = new SpeechSynthesisUtterance(plain); utterance.lang = 'vi-VN'; utterance.onend = utterance.onerror = resetSpeech;
+          speaking = read; setIcon(read,'stop'); read.setAttribute('aria-pressed','true'); read.title = 'Dừng đọc'; read.setAttribute('aria-label',read.title); speechSynthesis.speak(utterance);
+        });
+        share.addEventListener('click',async () => {
+          if (navigator.share) { try { await navigator.share({text}); } catch (error) { if (error.name === 'AbortError') return; download(); } } else download();
+          function download() { const url = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})); const a = document.createElement('a'); a.href = url; a.download = 'cau-tra-loi-ai.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000); }
+        });
+        const wrap = document.createElement('div'), menu = document.createElement('div'); wrap.className = 'ai-more-wrap'; menu.className = 'ai-menu'; menu.hidden = true; more.setAttribute('aria-expanded','false');
+        const regen = document.createElement('button'), remove = document.createElement('button'); regen.type = remove.type = 'button'; regen.textContent = 'Tạo lại câu trả lời'; remove.textContent = 'Xóa tin nhắn này'; regen.disabled = !question;
+        more.addEventListener('click',() => { menu.hidden = !menu.hidden; more.setAttribute('aria-expanded',String(!menu.hidden)); });
+        regen.addEventListener('click',() => { menu.hidden = true; more.setAttribute('aria-expanded','false'); if (!pending) sendQuestion(question, messageBody); else status.textContent = 'Vui lòng chờ phản hồi hiện tại.'; });
+        remove.addEventListener('click',() => { if (speaking === read) { speechSynthesis.cancel(); resetSpeech(); } row.remove(); });
+        menu.append(regen,remove); wrap.append(more,menu); bar.append(copy,like,dislike,read,share,wrap); container.append(bar);
+      }
+      function addMessage(text, type, quote, question, messageBody) {
         const row = document.createElement('div');
         row.className = 'u078-row' + (type === 'user' ? ' user' : '');
         const message = document.createElement('div');
         message.className = 'ai-chat-message' + (type ? ' ' + type : '');
         if (quote) { const quoted = document.createElement('span'); quoted.className = 'u078-quote'; quoted.textContent = quote; message.append(quoted); }
-        message.append(document.createTextNode(text));
-        row.append(message);
+        if (!type) message.append(formatMarkdown(text)); else message.append(document.createTextNode(text));
+        if (!type) { const response = document.createElement('div'); response.className = 'ai-response'; response.append(message); addActions(response,row,text,question,messageBody); row.append(response); } else row.append(message);
         if (type !== 'error') {
           const reply = document.createElement('button'); reply.type = 'button'; reply.className = 'u078-reply'; reply.setAttribute('aria-label','Trả lời tin nhắn này'); reply.textContent = '↩';
           reply.addEventListener('click',() => setReply(text)); row.append(reply);
@@ -2085,6 +2219,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
       addMessage('Xin chào! Bạn cần hỗ trợ gì?');
       toggle.addEventListener('click', () => setOpen(!opened));
       close.addEventListener('click', () => setOpen(false));
+      expand.addEventListener('click', () => { const expanded = panel.classList.toggle('expanded'); expand.textContent = expanded ? '⤡' : '⤢'; expand.setAttribute('aria-pressed',String(expanded)); });
       replyCancel.addEventListener('click',() => { clearReply(); input.focus(); });
       quickButtons.forEach(button => button.addEventListener('click',() => { hideGhost(); input.value = button.textContent; form.requestSubmit(); }));
       panel.addEventListener('keydown', event => {
@@ -2103,6 +2238,10 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
         const quote = replyTarget;
         const messageBody = quote ? 'Trả lời tin nhắn sau:\n' + quote + '\n\nCâu hỏi: ' + question : question;
         clearReply();
+        sendQuestion(question, messageBody, quote);
+      });
+      async function sendQuestion(question, messageBody, quote) {
+        if (pending) return;
         pending = true;
         send.disabled = true;
         quickButtons.forEach(button => button.disabled = true);
@@ -2123,7 +2262,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
           if (data && data.error) throw new Error(typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
           if (!response.ok) throw new Error('Máy chủ trả về lỗi HTTP ' + response.status + '.');
           if (typeof data?.reply !== 'string' || !data.reply.trim()) throw new Error('Máy chủ không trả về nội dung phản hồi hợp lệ.');
-          addMessage(data.reply);
+          addMessage(data.reply, '', '', question, messageBody);
           send.classList.remove('is-sending'); send.classList.add('is-done');
           doneTimer = setTimeout(() => send.classList.remove('is-done'), 900);
         } catch (error) {
@@ -2136,7 +2275,7 @@ while ($true) { Start-Sleep -Seconds 60 }</code></pre></div>
           send.disabled = false;
           quickButtons.forEach(button => button.disabled = false);
         }
-      });
+      }
     })();
   </script>
   <script>
